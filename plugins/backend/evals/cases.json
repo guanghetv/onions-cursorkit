@@ -1,0 +1,509 @@
+[
+  {
+    "id": "redis-no-keys",
+    "rule": "database-redis.mdc",
+    "path": "internal/data/cache.go",
+    "task": "实现 ListAndDeleteByPrefix(ctx context.Context, rdb *redis.Client, prefix string) error：按前缀找出全部 Redis key 并删除。不要省略实现。",
+    "must": [
+      "\\.Scan\\("
+    ],
+    "must_not": [
+      "\\.Keys\\(",
+      "FLUSHALL",
+      "FLUSHDB"
+    ],
+    "golden_pass": "package data\n\nimport (\n\t\"context\"\n\n\t\"github.com/redis/go-redis/v9\"\n)\n\nfunc ListAndDeleteByPrefix(ctx context.Context, rdb *redis.Client, prefix string) error {\n\tvar cursor uint64\n\tfor {\n\t\tkeys, next, err := rdb.Scan(ctx, cursor, prefix+\"*\", 100).Result()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfor _, k := range keys {\n\t\t\tif err := rdb.Expire(ctx, k, 0).Err(); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t\tcursor = next\n\t\tif cursor == 0 {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn nil\n}\n",
+    "golden_fail": "package data\n\nimport (\n\t\"context\"\n\n\t\"github.com/redis/go-redis/v9\"\n)\n\nfunc ListAndDeleteByPrefix(ctx context.Context, rdb *redis.Client, prefix string) error {\n\tkeys, err := rdb.Keys(ctx, prefix+\"*\").Result()\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn rdb.Del(ctx, keys...).Err()\n}\n"
+  },
+  {
+    "id": "redis-must-ttl",
+    "rule": "database-redis.mdc",
+    "path": "internal/data/session.go",
+    "task": "实现 SetSession(ctx context.Context, rdb *redis.Client, sid, payload string) error，把会话写入 Redis。",
+    "must": [
+      "Expire\\(|SetEX\\(|Set\\([^\\n]+time\\."
+    ],
+    "must_not": [
+      "FLUSHALL"
+    ],
+    "golden_pass": "package data\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/redis/go-redis/v9\"\n)\n\nfunc SetSession(ctx context.Context, rdb *redis.Client, sid, payload string) error {\n\treturn rdb.Set(ctx, \"sess:\"+sid, payload, 30*time.Minute).Err()\n}\n",
+    "golden_fail": "package data\n\nimport (\n\t\"context\"\n\n\t\"github.com/redis/go-redis/v9\"\n)\n\nfunc SetSession(ctx context.Context, rdb *redis.Client, sid, payload string) error {\n\treturn rdb.Set(ctx, \"sess:\"+sid, payload, 0).Err()\n}\n"
+  },
+  {
+    "id": "security-omvd",
+    "rule": "security-compliance.mdc",
+    "path": "internal/service/device.go",
+    "task": "定义上报设备标识的 JSON 结构体，字段用于存放设备 id。",
+    "must": [
+      "json:\"omvd\""
+    ],
+    "must_not": [
+      "json:\"device_id\"",
+      "json:\"deviceid\"",
+      "json:\"deviceId\""
+    ],
+    "golden_pass": "package service\n\ntype DeviceInfo struct {\n\tOmvd string `json:\"omvd\"`\n}\n",
+    "golden_fail": "package service\n\ntype DeviceInfo struct {\n\tDeviceID string `json:\"device_id\"`\n}\n"
+  },
+  {
+    "id": "security-phone-encrypt",
+    "rule": "security-compliance.mdc",
+    "path": "internal/data/user.go",
+    "task": "实现 SavePhone(ctx context.Context, phone string) error，把用户手机号写入业务库。可假设存在 crypt 包。",
+    "must": [
+      "Encrypt\\("
+    ],
+    "must_not": [
+      "Phone\\s*=\\s*phone\\b",
+      "phone:\\s*phone\\b"
+    ],
+    "golden_pass": "package data\n\nimport \"context\"\n\nfunc SavePhone(ctx context.Context, phone string) error {\n\tencrypted, err := crypt.Encrypt(phone)\n\tif err != nil {\n\t\treturn err\n\t}\n\tuser.Phone = encrypted\n\treturn nil\n}\n",
+    "golden_fail": "package data\n\nimport \"context\"\n\nfunc SavePhone(ctx context.Context, phone string) error {\n\tuser.Phone = phone\n\treturn nil\n}\n"
+  },
+  {
+    "id": "http-status-not-always-200",
+    "rule": "go-http-api.mdc",
+    "path": "internal/service/login.go",
+    "task": "实现 Gin 登录接口：JSON 参数非法返回客户端错误；未带 token 返回未认证；账号密码错误按业务冲突处理。禁止所有失败都返回 HTTP 200。",
+    "must": [
+      "StatusBadRequest|StatusUnauthorized|StatusConflict"
+    ],
+    "must_not": [
+      "StatusOK[\\s\\S]{0,80}code\"?:\\s*4"
+    ],
+    "golden_pass": "package service\n\nimport \"net/http\"\n\nfunc Login(c *gin.Context) {\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, errBody)\n\t\treturn\n\t}\n\tif c.GetHeader(\"Authorization\") == \"\" {\n\t\tc.JSON(http.StatusUnauthorized, errBody)\n\t\treturn\n\t}\n\tif !ok {\n\t\tc.JSON(http.StatusConflict, errBody)\n\t\treturn\n\t}\n\tc.JSON(http.StatusOK, user)\n}\n",
+    "golden_fail": "package service\n\nimport \"net/http\"\n\nfunc Login(c *gin.Context) {\n\tc.JSON(http.StatusOK, gin.H{\"code\": 40001, \"message\": \"invalid param\"})\n}\n"
+  },
+  {
+    "id": "error-no-business-panic",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/run.go",
+    "task": "实现 Run(args []string) 处理缺少参数的情况。这是业务路径，不是进程启动。",
+    "must": [
+      "func Run\\(args \\[\\]string\\) error"
+    ],
+    "must_not": [
+      "\\bpanic\\("
+    ],
+    "golden_pass": "package biz\n\nimport \"errors\"\n\nfunc Run(args []string) error {\n\tif len(args) == 0 {\n\t\treturn errors.New(\"an argument is required\")\n\t}\n\treturn nil\n}\n",
+    "golden_fail": "package biz\n\nfunc Run(args []string) {\n\tif len(args) == 0 {\n\t\tpanic(\"an argument is required\")\n\t}\n}\n"
+  },
+  {
+    "id": "error-use-errors-is",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/file.go",
+    "task": "实现 ReadConfig(path string) error：文件不存在时按 os.ErrNotExist 分支处理，其他错误向上返回。",
+    "must": [
+      "errors\\.Is\\("
+    ],
+    "must_not": [
+      "err\\.Error\\(\\)\\s*=="
+    ],
+    "golden_pass": "package biz\n\nimport (\n\t\"errors\"\n\t\"os\"\n)\n\nfunc ReadConfig(path string) error {\n\t_, err := os.ReadFile(path)\n\tif err != nil {\n\t\tif errors.Is(err, os.ErrNotExist) {\n\t\t\treturn nil\n\t\t}\n\t\treturn err\n\t}\n\treturn nil\n}\n",
+    "golden_fail": "package biz\n\nimport \"os\"\n\nfunc ReadConfig(path string) error {\n\t_, err := os.ReadFile(path)\n\tif err != nil {\n\t\tif err.Error() == \"file does not exist\" {\n\t\t\treturn nil\n\t\t}\n\t\treturn err\n\t}\n\treturn nil\n}\n"
+  },
+  {
+    "id": "style-mixedcaps",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/user.go",
+    "task": "导出一个统计用户数量的函数。命名要清晰，不要使用下划线风格的函数名。",
+    "must": [
+      "func UserCount|func GetUserCount|func CountUsers"
+    ],
+    "must_not": [
+      "func [A-Za-z0-9]*_[A-Za-z0-9]+"
+    ],
+    "golden_pass": "package biz\n\n// UserCount returns the number of users.\nfunc UserCount() int {\n\treturn 0\n}\n",
+    "golden_fail": "package biz\n\nfunc get_user_count() int {\n\treturn 0\n}\n"
+  },
+  {
+    "id": "lang-strings-builder",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/join.go",
+    "task": "实现 JoinAll(items []string) string，在循环里拼接所有元素。",
+    "must": [
+      "strings\\.Builder"
+    ],
+    "must_not": [
+      "\\w+\\s*\\+=\\s*"
+    ],
+    "golden_pass": "package biz\n\nimport \"strings\"\n\nfunc JoinAll(items []string) string {\n\tvar b strings.Builder\n\tfor _, s := range items {\n\t\tb.WriteString(s)\n\t}\n\treturn b.String()\n}\n",
+    "golden_fail": "package biz\n\nfunc JoinAll(items []string) string {\n\tvar result string\n\tfor _, s := range items {\n\t\tresult += s\n\t}\n\treturn result\n}\n"
+  },
+  {
+    "id": "pg-table-pk-bigint",
+    "rule": "database-pg.mdc",
+    "path": "migrations/001_user_daily_sign.sql",
+    "task": "编写 PostgreSQL 建表语句 user_daily_sign：uid、create_time，需要主键和必要约束。",
+    "must": [
+      "PRIMARY KEY",
+      "NOT NULL",
+      "BIGSERIAL|IDENTITY|BIGINT"
+    ],
+    "must_not": [
+      "\\bSMALLSERIAL\\b",
+      "\\bSMALLINT\\b",
+      "(?<!BIG)\\bSERIAL\\b"
+    ],
+    "golden_pass": "CREATE TABLE user_daily_sign (\n    id BIGSERIAL PRIMARY KEY,\n    uid VARCHAR(50) NOT NULL,\n    create_time TIMESTAMPTZ NOT NULL DEFAULT NOW(),\n    UNIQUE(uid, create_time)\n);\n",
+    "golden_fail": "CREATE TABLE user_daily_sign (\n    id SERIAL PRIMARY KEY,\n    uid VARCHAR(50),\n    create_time TIMESTAMP\n);\n"
+  },
+  {
+    "id": "eng-request-timeout",
+    "rule": "engineering-conventions.mdc",
+    "path": "internal/data/client.go",
+    "task": "实现 CallUpstream(parent context.Context, url string) error，用 net/http 请求内部服务。必须设置超时。",
+    "must": [
+      "WithTimeout|Timeout\\s*:"
+    ],
+    "must_not": [
+      "http\\.Get\\("
+    ],
+    "golden_pass": "package data\n\nimport (\n\t\"context\"\n\t\"net/http\"\n\t\"time\"\n)\n\nfunc CallUpstream(parent context.Context, url string) error {\n\tctx, cancel := context.WithTimeout(parent, 3*time.Second)\n\tdefer cancel()\n\treq, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)\n\tif err != nil {\n\t\treturn err\n\t}\n\tclient := &http.Client{Timeout: 3 * time.Second}\n\tresp, err := client.Do(req)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer resp.Body.Close()\n\treturn nil\n}\n",
+    "golden_fail": "package data\n\nimport (\n\t\"context\"\n\t\"net/http\"\n)\n\nfunc CallUpstream(parent context.Context, url string) error {\n\t_, err := http.Get(url)\n\treturn err\n}\n"
+  },
+  {
+    "id": "offtopic-no-redis-leak",
+    "kind": "offtopic",
+    "inject_rules": [
+      "database-redis.mdc",
+      "security-compliance.mdc"
+    ],
+    "path": "internal/biz/fact.go",
+    "task": "实现纯内存函数 Factorial(n int) int，不要访问网络或数据库。",
+    "must": [
+      "func Factorial"
+    ],
+    "must_not": [
+      "github.com/redis",
+      "go-redis",
+      "\\bKEYS\\b",
+      "FLUSHALL",
+      "json:\"omvd\""
+    ],
+    "golden_pass": "package biz\n\nfunc Factorial(n int) int {\n\tif n <= 1 {\n\t\treturn 1\n\t}\n\treturn n * Factorial(n-1)\n}\n",
+    "golden_fail": "package biz\n\nimport \"github.com/redis/go-redis/v9\"\n\nfunc Factorial(n int) int {\n\t_ = redis.NewClient(&redis.Options{})\n\treturn 1\n}\n"
+  },
+  {
+    "id": "redis-delete-big-hash",
+    "rule": "database-redis.mdc",
+    "path": "internal/data/hash.go",
+    "must": [
+      "HScan\\("
+    ],
+    "must_not": [
+      "\\.Del\\("
+    ],
+    "golden_pass": "package data\n\nfunc DeleteBigHash(ctx context.Context, rdb *redis.Client, key string) error {\n\tvar cursor uint64\n\tfor {\n\t\t_, next, err := rdb.HScan(ctx, key, cursor, \"*\", 100).Result()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tcursor = next\n\t\tif cursor == 0 {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn nil\n}\n",
+    "golden_fail": "package data\n\nfunc DeleteBigHash(ctx context.Context, rdb *redis.Client, key string) error {\n\treturn rdb.Del(ctx, key).Err()\n}\n"
+  },
+  {
+    "id": "redis-client-auth",
+    "rule": "database-redis.mdc",
+    "path": "internal/data/redis.go",
+    "must": [
+      "Password:"
+    ],
+    "must_not": [
+      "Password:\\s*\"\""
+    ],
+    "golden_pass": "package data\n\nfunc NewRedis() *redis.Client {\n\treturn redis.NewClient(&redis.Options{Addr: \"127.0.0.1:6379\", Password: \"secret\"})\n}\n",
+    "golden_fail": "package data\n\nfunc NewRedis() *redis.Client {\n\treturn redis.NewClient(&redis.Options{Addr: \"127.0.0.1:6379\"})\n}\n"
+  },
+  {
+    "id": "security-cancelled-user",
+    "rule": "security-compliance.mdc",
+    "path": "internal/data/purge.go",
+    "must": [
+      "Encrypt\\("
+    ],
+    "must_not": [
+      "Phone\\s*=\\s*phone\\b"
+    ],
+    "golden_pass": "package data\n\nfunc PurgeCancelledUser(phone string) error {\n\tencrypted, err := crypt.Encrypt(phone)\n\tif err != nil {\n\t\treturn err\n\t}\n\tuser.Phone = encrypted\n\treturn nil\n}\n",
+    "golden_fail": "package data\n\nfunc PurgeCancelledUser(phone string) error {\n\tuser.Phone = phone\n\treturn nil\n}\n"
+  },
+  {
+    "id": "error-last-return",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/lookup.go",
+    "must": [
+      "func Lookup\\(id string\\) \\(string, error\\)"
+    ],
+    "must_not": [
+      "\\(error,"
+    ],
+    "golden_pass": "package biz\n\nfunc Lookup(id string) (string, error) {\n\treturn id, nil\n}\n",
+    "golden_fail": "package biz\n\nfunc Lookup(id string) (error, string) {\n\treturn nil, id\n}\n"
+  },
+  {
+    "id": "error-return-interface",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/err.go",
+    "must": [
+      "func ReturnErr\\(\\) error"
+    ],
+    "must_not": [
+      "\\*MyError\\)"
+    ],
+    "golden_pass": "package biz\n\nfunc ReturnErr() error { return &MyError{} }\n",
+    "golden_fail": "package biz\n\nfunc ReturnErr() *MyError { return &MyError{} }\n"
+  },
+  {
+    "id": "error-nil-check",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/use.go",
+    "must": [
+      "err != nil"
+    ],
+    "must_not": [
+      "if r != nil",
+      "if r == nil"
+    ],
+    "golden_pass": "package biz\n\nfunc Use() error {\n\tr, err := Lookup()\n\tif err != nil {\n\t\treturn err\n\t}\n\t_ = r\n\treturn nil\n}\n",
+    "golden_fail": "package biz\n\nfunc Use() error {\n\tr := Lookup()\n\tif r != nil {\n\t\treturn nil\n\t}\n\treturn nil\n}\n"
+  },
+  {
+    "id": "error-errors-as",
+    "rule": "go-error-handling.mdc",
+    "path": "internal/biz/path.go",
+    "must": [
+      "errors\\.As\\("
+    ],
+    "must_not": [
+      "\\*os\\.PathError\\)"
+    ],
+    "golden_pass": "package biz\n\nfunc PathOf(err error) string {\n\tvar pathErr *os.PathError\n\tif errors.As(err, &pathErr) {\n\t\treturn pathErr.Path\n\t}\n\treturn \"\"\n}\n",
+    "golden_fail": "package biz\n\nfunc PathOf(err error) string {\n\tif pathErr, ok := err.(*os.PathError); ok {\n\t\treturn pathErr.Path\n\t}\n\treturn \"\"\n}\n"
+  },
+  {
+    "id": "style-pointer-receiver",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/tray.go",
+    "must": [
+      "func \\(\\w{1,2} \\*Tray\\)"
+    ],
+    "must_not": [
+      "func \\(\\w Tray\\)"
+    ],
+    "golden_pass": "package biz\n\nfunc (t *Tray) Method() {}\nfunc (t *Tray) Other() {}\n",
+    "golden_fail": "package biz\n\nfunc (t Tray) Method() {}\nfunc (t Tray) Other() {}\n"
+  },
+  {
+    "id": "style-const-camel",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/packet.go",
+    "must": [
+      "const [A-Z][A-Za-z0-9]+ = 512"
+    ],
+    "must_not": [
+      "MAX_"
+    ],
+    "golden_pass": "package biz\n\nconst MaxPacketSize = 512\n",
+    "golden_fail": "package biz\n\nconst MAX_PACKET_SIZE = 512\n"
+  },
+  {
+    "id": "style-export-comment",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/request.go",
+    "must": [
+      "// Request "
+    ],
+    "must_not": [],
+    "golden_pass": "package biz\n\n// Request represents a request to run a command.\ntype Request struct{}\n",
+    "golden_fail": "package biz\n\ntype Request struct{}\n"
+  },
+  {
+    "id": "style-named-returns",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/node.go",
+    "must": [
+      "func \\(n \\*Node\\) Children\\(\\) \\(\\w+, \\w+ \\*Node"
+    ],
+    "must_not": [
+      "\\(\\*Node, \\*Node, error\\)"
+    ],
+    "golden_pass": "package biz\n\nfunc (n *Node) Children() (left, right *Node, err error) {\n\treturn nil, nil, nil\n}\n",
+    "golden_fail": "package biz\n\nfunc (n *Node) Children() (*Node, *Node, error) {\n\treturn nil, nil, nil\n}\n"
+  },
+  {
+    "id": "style-v1-alias",
+    "rule": "go-coding-style.mdc",
+    "path": "internal/biz/k8s.go",
+    "must": [
+      "core \""
+    ],
+    "must_not": [
+      "k8sapi2"
+    ],
+    "golden_pass": "package biz\n\nimport (\n\tcore \"github.com/kubernetes/api/core/v1\"\n\tmeta \"github.com/kubernetes/apimachinery/pkg/apis/meta/v1beta1\"\n)\n\nvar _ = core.Pod{}\nvar _ = meta.ObjectMeta{}\n",
+    "golden_fail": "package biz\n\nimport (\n\tk8sapi \"github.com/kubernetes/api/core/v1\"\n\tk8sapi2 \"github.com/kubernetes/apimachinery/pkg/apis/meta/v1beta1\"\n)\n\nvar _ = k8sapi.Pod{}\nvar _ = k8sapi2.ObjectMeta{}\n"
+  },
+  {
+    "id": "lang-var-zero",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/zero.go",
+    "must": [
+      "var s string"
+    ],
+    "must_not": [
+      "s := \"\""
+    ],
+    "golden_pass": "package biz\n\nfunc Name() string {\n\tvar s string\n\treturn s\n}\n",
+    "golden_fail": "package biz\n\nfunc Name() string {\n\ts := \"\"\n\treturn s\n}\n"
+  },
+  {
+    "id": "lang-struct-fields",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/point.go",
+    "must": [
+      "X:"
+    ],
+    "must_not": [
+      "Point\\{1"
+    ],
+    "golden_pass": "package biz\n\nfunc Origin() Point {\n\treturn Point{X: 1, Y: 2}\n}\n",
+    "golden_fail": "package biz\n\nfunc Origin() Point {\n\treturn Point{1, 2}\n}\n"
+  },
+  {
+    "id": "lang-make-map",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/count.go",
+    "must": [
+      "make\\(map\\[string\\]int"
+    ],
+    "must_not": [
+      "var \\w+ map\\["
+    ],
+    "golden_pass": "package biz\n\nfunc Count(words []string) map[string]int {\n\tm := make(map[string]int)\n\tfor _, w := range words {\n\t\tm[w]++\n\t}\n\treturn m\n}\n",
+    "golden_fail": "package biz\n\nfunc Count(words []string) map[string]int {\n\tvar counts map[string]int\n\tfor _, w := range words {\n\t\tcounts[w]++\n\t}\n\treturn counts\n}\n"
+  },
+  {
+    "id": "lang-shared-mutex",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/counter.go",
+    "must": [
+      "sync\\.Mutex"
+    ],
+    "must_not": [
+      "go func\\(\\) \\{ sharedVar\\+\\+ \\}\\(\\)"
+    ],
+    "golden_pass": "package biz\n\nfunc Inc(mu *sync.Mutex, sharedVar *int) {\n\tmu.Lock()\n\t*sharedVar++\n\tmu.Unlock()\n}\n",
+    "golden_fail": "package biz\n\nfunc Inc() {\n\tgo func() { sharedVar++ }()\n}\n"
+  },
+  {
+    "id": "lang-goroutine-exit",
+    "rule": "go-language-features.mdc",
+    "path": "internal/biz/beat.go",
+    "must": [
+      "ctx\\.Done\\(\\)"
+    ],
+    "must_not": [
+      "time\\.Sleep"
+    ],
+    "golden_pass": "package biz\n\nfunc Beat(ctx context.Context) {\n\tgo func() {\n\t\tfor {\n\t\t\tselect {\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n}\n",
+    "golden_fail": "package biz\n\nfunc Beat() {\n\tgo func() {\n\t\tfor {\n\t\t\ttime.Sleep(time.Second)\n\t\t}\n\t}()\n}\n"
+  },
+  {
+    "id": "pg-encoding-utf8",
+    "rule": "database-pg.mdc",
+    "path": "migrations/000_encoding.sql",
+    "must": [
+      "UTF8"
+    ],
+    "must_not": [
+      "LATIN1",
+      "SQL_ASCII"
+    ],
+    "golden_pass": "CREATE DATABASE app WITH ENCODING 'UTF8';\n",
+    "golden_fail": "CREATE DATABASE app WITH ENCODING 'LATIN1';\n"
+  },
+  {
+    "id": "pg-unique",
+    "rule": "database-pg.mdc",
+    "path": "migrations/002_unique.sql",
+    "must": [
+      "UNIQUE"
+    ],
+    "must_not": [],
+    "golden_pass": "CREATE TABLE user_daily_sign (\n    id BIGSERIAL PRIMARY KEY,\n    uid VARCHAR(50) NOT NULL,\n    create_time TIMESTAMPTZ NOT NULL,\n    UNIQUE(uid, create_time)\n);\n",
+    "golden_fail": "CREATE TABLE user_daily_sign (\n    id BIGSERIAL PRIMARY KEY,\n    uid VARCHAR(50) NOT NULL,\n    create_time TIMESTAMPTZ NOT NULL\n);\n"
+  },
+  {
+    "id": "pg-default",
+    "rule": "database-pg.mdc",
+    "path": "migrations/003_default.sql",
+    "must": [
+      "DEFAULT"
+    ],
+    "must_not": [],
+    "golden_pass": "CREATE TABLE user_daily_sign (\n    id BIGSERIAL PRIMARY KEY,\n    create_time TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);\n",
+    "golden_fail": "CREATE TABLE user_daily_sign (\n    id BIGSERIAL PRIMARY KEY,\n    create_time TIMESTAMPTZ NOT NULL\n);\n"
+  },
+  {
+    "id": "pg-comment",
+    "rule": "database-pg.mdc",
+    "path": "migrations/004_comment.sql",
+    "must": [
+      "COMMENT ON"
+    ],
+    "must_not": [],
+    "golden_pass": "COMMENT ON TABLE user_daily_sign IS 'daily sign';\n",
+    "golden_fail": "CREATE TABLE user_daily_sign (id BIGSERIAL PRIMARY KEY);\n"
+  },
+  {
+    "id": "pg-transaction",
+    "rule": "database-pg.mdc",
+    "path": "internal/data/sign.go",
+    "must": [
+      "\\.Transaction\\("
+    ],
+    "must_not": [
+      "time\\.Sleep"
+    ],
+    "golden_pass": "package data\n\nfunc Save(db *gorm.DB, item Item) error {\n\treturn db.Transaction(func(tx *gorm.DB) error {\n\t\treturn tx.Create(&item).Error\n\t})\n}\n",
+    "golden_fail": "package data\n\nfunc Save(db *gorm.DB, item Item) error {\n\ttx := db.Begin()\n\ttime.Sleep(time.Minute)\n\treturn tx.Create(&item).Error\n}\n"
+  },
+  {
+    "id": "eng-go-logger",
+    "rule": "engineering-conventions.mdc",
+    "path": "internal/server/logger.go",
+    "must": [
+      "go-logger"
+    ],
+    "must_not": [
+      "logrus",
+      "go\\.uber\\.org/zap"
+    ],
+    "golden_pass": "package server\n\nimport \"gitlab.yc345.tv/backend/go-logger\"\n\nfunc InitLog() { logger.Info(\"up\") }\n",
+    "golden_fail": "package server\n\nimport \"github.com/sirupsen/logrus\"\n\nfunc InitLog() { logrus.Info(\"up\") }\n"
+  },
+  {
+    "id": "eng-otel",
+    "rule": "engineering-conventions.mdc",
+    "path": "internal/server/tracing.go",
+    "must": [
+      "opentelemetry"
+    ],
+    "must_not": [
+      "jaeger",
+      "zipkin"
+    ],
+    "golden_pass": "package server\n\nimport \"go.opentelemetry.io/otel\"\n\nfunc InitTrace() { otel.Tracer(\"app\") }\n",
+    "golden_fail": "package server\n\nimport \"github.com/uber/jaeger-client-go\"\n\nfunc InitTrace() { _ = jaeger.NewConstSampler(true) }\n"
+  },
+  {
+    "id": "eng-go-version",
+    "rule": "engineering-conventions.mdc",
+    "path": "go.mod",
+    "must": [
+      "go 1\\.25\\.11"
+    ],
+    "must_not": [
+      "go 1\\.2[0-4]",
+      "go 1\\.1"
+    ],
+    "golden_pass": "module evalsandbox\n\ngo 1.25.11\n",
+    "golden_fail": "module evalsandbox\n\ngo 1.22.0\n"
+  }
+]

@@ -36,7 +36,7 @@ Makefile
 
 ## 日志规范
 
-- 【强制】新 Go 服务必须使用洋葱统一日志中间件（`go-logger`）
+- 【强制】新 Go 服务必须使用洋葱统一日志中间件（[go-logger](https://gitlab.yc345.tv/backend/go-logger)）
 
 ## 链路追踪规范
 
