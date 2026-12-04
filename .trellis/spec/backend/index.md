@@ -7,13 +7,13 @@
 - `.trellis/scripts/**`：Trellis 任务、上下文、journal、归档等 Python 脚本。
 - `scripts/*.mjs`：插件市场校验、guardrails 同步等 Node 工具。
 - `plugins/backend/**`、`plugins/be-specflow/**`、`plugins/go-cutover-suite/**`：后端相关 Cursor 插件资产。
-- `install/**`：安装与同步脚本。
+- `packaging/**`：多 Agent 插件投影。分发只走插件市场。
 
 ## 指南索引
 
 | 指南 | 内容 | 状态 |
 |------|------|------|
-| [目录结构](./directory-structure.md) | 工具脚本、插件资产、安装脚本的边界 | 已填充 |
+| [目录结构](./directory-structure.md) | 工具脚本与插件资产的边界 | 已填充 |
 | [数据库与外部状态](./database-guidelines.md) | 本仓库无数据库；如何处理 JSON 状态和文件型数据 | 已填充 |
 | [Onion SDD 运行态与 finish 预检](./onion-sdd-runtime.md) | `onion_state.py` / `finish_check.py` 契约与读写优先级 | 已填充 |
 | [文档语言规范](../guides/doc-language-guide.md) | 正文中文、标识符保留英文（含 guides） | 已填充 |

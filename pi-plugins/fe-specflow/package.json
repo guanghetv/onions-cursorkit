@@ -1,0 +1,19 @@
+{
+  "name": "@onions/fe-specflow",
+  "version": "0.0.3",
+  "description": "前端 Spec-Driven 研发工作流：飞书/GitLab/YApi/re-check 对齐，Brainstorming → OpenSpec → TDD → 联调 → E2E → 归档",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "fe-specflow"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}

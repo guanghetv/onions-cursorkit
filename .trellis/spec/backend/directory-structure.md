@@ -6,7 +6,7 @@
 
 - `plugins/backend/`：Go、数据库、安全合规等后端规则资产。
 - `plugins/be-specflow/`、`plugins/go-cutover-suite/`：后端研发工作流与路由切换命令/技能。
-- `.trellis/scripts/`、`scripts/`、`install/`：Trellis 与插件市场的工具脚本。
+- `.trellis/scripts/`、`scripts/`、`packaging/`：Trellis、插件校验与多 Agent 投影。分发只走插件市场，不提供目录拷贝安装脚本。
 
 ## 顶层目录职责
 
@@ -21,6 +21,9 @@
 | `.trellis/scripts/` | Trellis 本地 Python 工具 | `.trellis/scripts/task.py` |
 | `scripts/` | Node/CI 辅助脚本 | `scripts/validate-template.mjs` |
 | `.cursor-plugin/marketplace.json` | 插件市场索引 | `.cursor-plugin/marketplace.json` |
+| `packaging/` | 多 Agent 投影与校验（Claude/Codex/Pi/OpenCode/Gemini） | `packaging/cli.py` |
+| `claude-plugins/` 等 | 各端投影**生成物**（入库，禁止手改） | `claude-plugins/onion-sdd/` |
+| `.claude-plugin/marketplace.json` | Claude marketplace（由 packaging sync 重写） | `.claude-plugin/marketplace.json` |
 
 ## 新增插件目录规范
 
@@ -60,9 +63,14 @@ plugins/my-plugin/
 - skill 目录名与 `SKILL.md` frontmatter 的 `name` 保持一致。
 - Trellis Python 文件使用 snake_case。
 
+## 多 Agent 生成物（入库，禁止手改）
+
+规范正文只维护在 `plugins/<name>/`。`claude-plugins/`、`pi-plugins/`、`opencode-plugins/`、`gemini-plugins/`、`agent-plugins/` 与根目录 `.claude-plugin/marketplace.json` 由 `python3 packaging/cli.py sync` 生成并提交。Agent 不得直接编辑这些生成文件来「修规范」；端格式差异改 `packaging/adapters/`。改源后必须 sync + check。源锁在 `packaging/locks/<agent>/<plugin>.json`，不放进插件包。Claude marketplace 只在仓库根 `.claude-plugin/marketplace.json`。`agent-plugins/<name>/` 是一个 Agent Plugins 1.0 插件。口径见仓库根 `AGENTS.md` 与 `docs/multi-agent-plugins.md`。
+
 ## 常见错误
 
 - 不要在插件目录外散落 commands/rules/skills。
 - 不要新增插件后忘记 `.cursor-plugin/plugin.json`。
 - 不要把试点插件直接注册 marketplace，除非需求明确要求进入分发。
+- 不要手改 `*-plugins/` 生成物或 `.claude-plugin/marketplace.json`；改 `plugins/` 后跑 packaging sync。
 - 不要在 Trellis 脚本中 `git add .trellis/`；只能 stage 明确产品路径。

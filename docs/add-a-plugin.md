@@ -65,7 +65,24 @@ node scripts/validate-template.mjs
 
 Fix all reported errors before committing.
 
-## 5. Common pitfalls
+## 5. Multi-agent projection
+
+新增或修改 `plugins/<name>/` 下的 skills、commands、rules、scripts、references 或 mcp 后，必须重新投影。生成物入库，但 Agent **只改源、不改生成目录**：
+
+```bash
+python3 packaging/cli.py sync --plugin <name>
+python3 packaging/cli.py check --plugin <name>
+```
+
+全量校验：
+
+```bash
+python3 packaging/cli.py check --all
+```
+
+说明见 [multi-agent-plugins.md](./multi-agent-plugins.md) 与仓库根 `AGENTS.md`。不要把 `claude-plugins/`、`pi-plugins/`、`opencode-plugins/`、`gemini-plugins/`、`agent-plugins/` 注册进 `.cursor-plugin/marketplace.json`，也不要手改这些目录或 `.claude-plugin/marketplace.json`。`pack --agent agent-plugins` 产出 Agent Plugins 1.0 目录。
+
+## 6. Common pitfalls
 
 - Plugin `name` not kebab-case.
 - `source` path in marketplace manifest does not match folder name.

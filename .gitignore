@@ -37,3 +37,6 @@ temp/
 __pycache__/
 *.pyc
 plugins/backend/evals/.runs/
+
+# Agent plugin pack outputs
+**/dist/

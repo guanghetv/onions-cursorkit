@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "workspace-specflow",
+  "version": "2.0.3",
+  "description": "统一工作区多角色协作：产品 spec 转换、测试 spec 生成、Case Flow 上传执行、进度追踪。",
+  "license": "MIT",
+  "author": {
+    "name": "wenli"
+  },
+  "keywords": [
+    "workspace",
+    "specflow",
+    "collaboration",
+    "product-spec",
+    "test-spec",
+    "case-flow",
+    "qa-execute",
+    "requirements",
+    "multi-role",
+    "superpowers"
+  ]
+}

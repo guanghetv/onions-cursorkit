@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "onion-sdd",
+  "version": "0.2.2",
+  "description": "通用 SDD 工作流：slash command 触发、Tier 分级、mini/light 与完整 OpenSpec、Trellis adapter 恢复、E2E/验收门禁、check 阶段自动 AICR 审查。",
+  "license": "MIT",
+  "author": {
+    "name": "yangpeng"
+  },
+  "keywords": [
+    "sdd",
+    "openspec",
+    "workflow",
+    "tier",
+    "onion"
+  ]
+}

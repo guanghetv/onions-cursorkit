@@ -1,0 +1,16 @@
+{
+  "name": "@onions/backend",
+  "version": "0.1.0",
+  "description": "Go / 数据库与工程约定、安全合规，以及基于团队文档的本地 AI 代码审查技能。",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "backend"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--autoConnect"
+      ]
+    },
+    "@guanghe-pub/yc-cdn-mcp-server": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@guanghe-pub/yc-cdn-mcp-server"
+      ]
+    },
+    "figma-read-mcp": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:3845/mcp"
+    },
+    "figma-write-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "figma-selection-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@guanghe-pub/figma-toolkit@latest",
+        "mcp"
+      ]
+    }
+  }
+}

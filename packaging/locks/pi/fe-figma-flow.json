@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source": "plugins/fe-figma-flow",
+  "files": {
+    "plugins/fe-figma-flow/skills/design-tokens/SKILL.md": "ad6e269617ad99f4cdc9fa69ed6931674c82701ea9872d57fbd62259e3452cf9",
+    "plugins/fe-figma-flow/skills/design-tokens/examples.md": "f94e9d9478dbbf7930773fd378e7127f99153b019f710b030b773b248c9dc881",
+    "plugins/fe-figma-flow/skills/figma-img-cdn-skill/SKILL.md": "d1e621a3f528c7ed86191b4c246e19b2acad256216ccf2757790787091c3850a",
+    "plugins/fe-figma-flow/skills/figma-read-skill/SKILL.md": "b0e8a0e06be3098927dd47bf13027e3c4552558ce2a9c9b0361840145ffc61a9",
+    "plugins/fe-figma-flow/skills/figma-read-skill/implementation-audit-template.md": "9a03aad8c4de0dcc534fdb22cc3769412a993f990a436038a73fdf1e1de9f111",
+    "plugins/fe-figma-flow/skills/figma-read-skill/orchestrator-checklist.md": "14ed1791d0078d3aadd7df85826c07c5ccb8ef2c902a373931c072cd86ae638b",
+    "plugins/fe-figma-flow/skills/figma-read-skill/phase-1-dependency-check.md": "d68dbacf1cb071aaebe4ba12a7ef4b8cce68ea466b60cdcc4ec9d4e7fc863069",
+    "plugins/fe-figma-flow/skills/figma-read-skill/phase-2-audit-and-codegen.md": "b204dc0f367781e4db62ff62c415668edb4faf5732a1c74665ac03e30aa0c31a",
+    "plugins/fe-figma-flow/skills/figma-read-skill/phase-3-verification.md": "2b9ee95ee99f155078c4a9210bcfa61d28828ea95c5a45b668ae5c13c059e348",
+    "plugins/fe-figma-flow/skills/figma-read-skill/references/auto-layout-to-flex.md": "ada84650dc03cd2c9a3716b48689e893158af376dd9b7d589d8de9587016abee",
+    "plugins/fe-figma-flow/skills/figma-read-skill/references/figma-fields-reference.md": "cb2e57e42513dc6a7b1d1e9d2073a0dcf3a09ab0781e63be9eb79d49786d7265",
+    "plugins/fe-figma-flow/skills/figma-read-skill/references/lottie-setup.md": "f7f5fb0da60562d4af67ecf19d61b641450c93933fd1fcc713cfd6d705eeca0b",
+    "plugins/fe-figma-flow/skills/figma-read-skill/references/size-units.md": "ae076e8ddc9cc76206cb84d8a66fb07328a2a76fe82cd7fbdbffbd23e82aa1de",
+    "plugins/fe-figma-flow/skills/figma-read-skill/references/style-css-examples.md": "7a9bc064425243f3979d6cab9e3785aef0147ca49cb0757d1b057bf800a60418",
+    "plugins/fe-figma-flow/skills/figma-read-skill/scripts/check-skill-links.sh": "cf92e2b8a98b7b0c7267c424d2a21092d36b97898c7f8de5b04e3713a3458491",
+    "plugins/fe-figma-flow/skills/responsive-layout/SKILL.md": "930840af068f754b5461cf449b3497e58e629ea9c00b28a508d6ba99eed88614",
+    "plugins/fe-figma-flow/skills/responsive-layout/breakpoints-reference.md": "cd7415f9b0cc81579504028efddc7aed35bf6ac6865441f0c80a189c2797c247",
+    "plugins/fe-figma-flow/skills/responsive-layout/examples.md": "123efec713cd58ff2e985721d962b191fd0c2b36c3d223908ee6287559ddfb6c",
+    "plugins/fe-figma-flow/skills/responsive-layout/safe-area-variables.md": "54b81e9d691e81876df70f9043d37f54c7f6c0a7ddfcaa4224ab52afd0dc48fc",
+    "plugins/fe-figma-flow/skills/responsive-layout-analysis/SKILL.md": "eb009333ec39d7d5cc6af5c401e55d770974d5edb1d97ed2f316a25dad8d0a37",
+    "plugins/fe-figma-flow/skills/responsive-layout-analysis/analysis-report-template.md": "49aae64ba5685363f2f58e03ca0a3bb54adebe5a954646459c4757ac4e2465d7",
+    "plugins/fe-figma-flow/mcp.json": "4bedfc78d348c0d2b45547087e963cd0554fdf27ad6e70a6dd8935db25a2bd30"
+  }
+}

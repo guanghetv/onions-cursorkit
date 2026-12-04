@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": "plugins/fe-onion-stack",
+  "files": {
+    "plugins/fe-onion-stack/skills/axios-skill/SKILL.md": "cc5bf64bb35abccb55f2d23e09b7c0ce8bb8e697708b55f30f9f49929f4a0204",
+    "plugins/fe-onion-stack/skills/axios-skill/references/best-practices-patterns.md": "ab4e5ad80d33d325886d35a4634ca193370653aa037342f8f8cc08e33c35e3fc",
+    "plugins/fe-onion-stack/skills/axios-skill/references/core-types.md": "f3ea3f1f3b8ae3ea29c61976c638748e6da6cca7572190ef4cd672faf6153cd5",
+    "plugins/fe-onion-stack/skills/axios-skill/references/features-environment.md": "c6ea9a9d0e1f6e64bf1b4e2299b4f735c456a97069138cbc4f8696772641e948",
+    "plugins/fe-onion-stack/skills/axios-skill/references/features-interceptors.md": "71855a436e41900d314a17f1353c2b318c631aba1edc25420f7412d53c14eeaf",
+    "plugins/fe-onion-stack/skills/onion-ui-skill/SKILL.md": "23328984157490713d63b1645906aaae2c88d144bc6d297c26f42d97f2b5c292",
+    "plugins/fe-onion-stack/skills/onion-ui-skill/references/components.md": "b39cd72adb67187e9d05dbf3df9121252b5567672132dfc4aed16084bd00d187",
+    "plugins/fe-onion-stack/skills/onion-utils-skill/SKILL.md": "d796d3fd0cef5b1de03b470b0e89a6c7627a9130a39e1f09f8d94abf565a2e73",
+    "plugins/fe-onion-stack/skills/onion-video/SKILL.md": "7b8d07961bfe2b905c921067391da6c062bfd0d7a9ae6dddfd3e7b3fcf61b30e",
+    "plugins/fe-onion-stack/skills/onion-video/reference.md": "27813130fa4c2227f2346073bbe592c986259e1ae133b34b97ce158f7ba49586"
+  }
+}
