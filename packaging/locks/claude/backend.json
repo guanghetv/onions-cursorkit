@@ -3,14 +3,13 @@
   "source": "plugins/backend",
   "files": {
     "plugins/backend/skills/backend-rule-eval/SKILL.md": "21b16858f5e87b92f6778874ad6a35a43d6e79da26293f00f0efe63173a7f79f",
-    "plugins/backend/rules/database-mongo.mdc": "1ac530b068e02ad89e529feaf47b76379013742df85ad626d4d685b5bce59835",
-    "plugins/backend/rules/database-pg.mdc": "6cf95a65ca85b4b04ddbad4722b6262362dbe6a9affa0da2d5a0c9d772abf640",
-    "plugins/backend/rules/database-redis.mdc": "1a1cb5dcb9ebde9a0ccb525e0c4918990b197b7cc58446c8715a7d87d4733873",
-    "plugins/backend/rules/engineering-conventions.mdc": "8dbc4b11992b80b788b8de5e19a6a239e906b451ebd678991c8258421026b78f",
-    "plugins/backend/rules/go-coding-style.mdc": "26063b4bd466fff0acbef11abdff6bacc5c3d42cb76f5cd1dc3d6c95040ebe93",
-    "plugins/backend/rules/go-error-handling.mdc": "b8fed291dfb7054ada90a9706a8d0d9ce4ca5bbaa5a1785091620950a7ae7a2d",
+    "plugins/backend/rules/database-pg.mdc": "cde4d3b3547c9a6af61031af5b2809bce52edd79fcf9bf2c537e3c21631266e6",
+    "plugins/backend/rules/database-redis.mdc": "6e8c48638c0c23a4e268dd61ed6e569a4341e45d864ebb3d590539e6c77de8fc",
+    "plugins/backend/rules/engineering-conventions.mdc": "59bc132ed380cadc08f4ccdc6ae7cd43fbd570f88c5086df93ea3f81fdb89c72",
+    "plugins/backend/rules/go-coding-style.mdc": "d8bc7523942186f875f85dce585d4900317b650869b6b809385e7f9a18939ce6",
+    "plugins/backend/rules/go-error-handling.mdc": "7cd2e85acfdf728d641cbe4ce4c0f6177188077c6611fdf593891a8679baebc0",
     "plugins/backend/rules/go-http-api.mdc": "4e2164fa4e790eebf539ea3d24a5f91c980e0b40cf84a2cba4259d6c57341469",
-    "plugins/backend/rules/go-language-features.mdc": "5bb495a8106040ddff76c4b4dd4aceaf3eb6c79d45b5f6608c9c97f4f1be5cc5",
+    "plugins/backend/rules/go-language-features.mdc": "4798eea41272c36bbbff82264e415fb8a4d0be97d4e9f2befad0ba69bef4bdd3",
     "plugins/backend/rules/security-compliance.mdc": "a93de7988103699e86d9ce93a85fa5ce1f1c1f87fbcedaf677fbe6c3877990eb",
     "plugins/backend/assets/backend.png": "6abe48d080cc39fc6e9f6228fa2270f9ec242e567b5b0fe625cc670dc5634ea5"
   }

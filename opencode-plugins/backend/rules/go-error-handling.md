@@ -35,14 +35,14 @@ func run(args []string) {
 // ❌ Bad:  func Foo() (error, int)
 ```
 
-- 【强制】返回错误必须使用 `error` 接口类型，不得返回具体结构体指针
+- 【强制】函数签名里的错误返回类型必须是 `error` 接口，不得写成 `*具体错误类型`
 
 ```go
-// ✅ Good
-func ReturnErr() error { return &MyError{} }  // MyError 实现了 error 接口
+// ✅ Good — 签名返回 error；具体类型只在实现里满足 error 接口
+func ReturnErr() error
 
-// ❌ Bad
-func ReturnErr() *MyError { return &MyError{} }
+// ❌ Bad — 签名直接返回具体结构体指针
+func ReturnErr() *MyError
 ```
 
 - 【强制】导出函数必须通过 `err != nil` 判断错误，不得通过返回值是否为 nil 判断

@@ -37,6 +37,7 @@ temp/
 __pycache__/
 *.pyc
 plugins/backend/evals/.runs/
+claude-plugins/**/evals/results/
 
 # Agent plugin pack outputs
 **/dist/

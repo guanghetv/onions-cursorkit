@@ -1,6 +1,6 @@
 ---
 name: engineering-conventions
-description: "工程规范（分层、日志、链路追踪、CI/CD、版本锁定）. Prefer when working on files matching: **/*.go, **/Makefile, **/.gitlab-ci.yaml, go.mod"
+description: "工程规范（分层、日志、链路追踪、CI/CD、版本锁定）. Prefer when working on files matching: **/*.go, **/Makefile, **/.gitlab-ci.yml, go.mod"
 ---
 
 # 工程规范
@@ -41,18 +41,18 @@ Makefile
 
 - 【强制】使用 OpenTelemetry 作为链路追踪协议，禁止引入其他链路追踪框架
 - 【强制】新服务必须接入 opentelemetry 链路；老服务陆续迁移
-- 【强制】`go-logger` 日志库必须升级到最新版本（打通链路日志）
-- 【强制】`tracing` 包必须升级到最新版本
+- 【强制】`go-logger`（[go-logger](https://gitlab.yc345.tv/backend/go-logger)）必须使用该仓库当前最新发布版本，打通链路日志；规则不写死版本号，新增或升级依赖时取最新 tag / release
+- 【强制】`tracing` 包必须使用其仓库当前最新发布版本；规则不写死版本号，新增或升级依赖时取最新 tag / release
 
 ## CI/CD 规范
 
-- 【强制】必须使用 gitlab-ci
-- 【推荐】`kratoscli` 生成项目已集成 gitlab-ci，YAPI token 需单独申请替换 `.gitlab-ci.yaml` 中的默认值
+- 【强制】仓库根目录必须有 `.gitlab-ci.yml`，且至少声明 `stages` 与一个构建或测试 job
+- 【推荐】`kratoscli` 生成项目已集成 gitlab-ci；若模板写成 `.gitlab-ci.yaml`，落地时统一为 `.gitlab-ci.yml`。YAPI token 需单独申请并替换文件中的默认值
 - 【推荐】项目中配置 Sonar 检测代码质量（`sonar-project.properties`）
 
 ## 版本锁定规范
 
-以下版本为【强制】约定，升级须通过架构团队确认：
+以下版本为【强制】约定，升级须通过架构团队确认。按当前改动涉及的依赖核对对应行：改 `go.mod` 时核对 Go 版本；引入或升级某依赖时核对该行。未出现在本次改动里的行，不要求一次生成全部体现。
 
 | 技术栈 | 版本 |
 |--------|------|
