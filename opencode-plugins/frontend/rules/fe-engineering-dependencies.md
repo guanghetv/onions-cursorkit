@@ -1,4 +1,13 @@
-# 依赖治理、供应链与版本对齐的通用规范。编辑 package.json、锁文件或 overrides 相关配置时加载。
+---
+alwaysApply: false
+globs:
+  - "**/package.json"
+  - "pnpm-lock.yaml"
+  - "package-lock.json"
+  - "yarn.lock"
+  - "**/.syncpackrc"
+  - "**/syncpack.config.*"
+---
 
 # 前端工程：依赖与供应链
 

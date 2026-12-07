@@ -134,6 +134,25 @@ class BaseAdapter:
             )
             (dest_dir / "SKILL.md").write_text(skill_body, encoding="utf-8")
 
+    def _validate_skills_match_source(self, name: str, target: Path) -> list[str]:
+        source_skills = plugin_source_dir(name) / "skills"
+        source_names = (
+            {path.name for path in source_skills.iterdir() if path.is_dir()}
+            if source_skills.is_dir()
+            else set()
+        )
+        errors: list[str] = []
+        skills_dst = target / "skills"
+        if not skills_dst.is_dir():
+            return errors
+        for child in skills_dst.iterdir():
+            if child.is_dir() and child.name not in source_names:
+                errors.append(
+                    f"{child}: skill is not in plugins/{name}/skills; "
+                    "do not project rules into skills"
+                )
+        return errors
+
     def _validate_rules_projected(self, name: str, target: Path) -> list[str]:
         source = plugin_source_dir(name) / "rules"
         if not source.is_dir():

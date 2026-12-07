@@ -1,4 +1,16 @@
-# 本项目使用 Superpowers + OpenSpec 融合的前端研发工作流。当涉及前端需求开发、组件实现、联调、提测时自动应用。
+---
+alwaysApply: false
+globs:
+  - "**/*.vue"
+  - "**/*.js"
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.less"
+  - "openspec/**"
+---
 
 # ⛔ 写入门禁（本 Rule 被 glob 触发时强制生效）
 

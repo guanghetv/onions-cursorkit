@@ -272,6 +272,76 @@ def sanitize_skill_frontmatter(content: str) -> str:
     return "---\n" + "\n".join(sanitized) + body
 
 
+def cursor_rule_globs(content: str) -> list[str]:
+    """Read Cursor rule `globs` as a list. Comma-separated strings and YAML lists both work."""
+    match = FRONTMATTER_RE.match(content)
+    if not match:
+        return []
+    items: list[str] = []
+    collecting = False
+    for line in match.group(1).splitlines():
+        if not collecting:
+            header = re.match(r"^globs:\s*(.*)$", line)
+            if not header:
+                continue
+            raw = header.group(1).strip()
+            if raw in {"", "|", ">", "|-", ">-", "|+", ">+"}:
+                collecting = True
+                continue
+            return [
+                part.strip().strip("\"'")
+                for part in raw.split(",")
+                if part.strip().strip("\"'")
+            ]
+        if re.match(r"^[A-Za-z][A-Za-z0-9_-]*:\s*", line):
+            break
+        item = re.match(r"^\s*-\s+(.*)$", line)
+        if not item:
+            continue
+        value = item.group(1).strip().strip("\"'")
+        if value:
+            items.append(value)
+    return items
+
+
+def cursor_rule_to_claude_rule(content: str) -> str:
+    """Project a Cursor `.mdc` rule into a Claude `.claude/rules` markdown file.
+
+    Claude only reads `paths`. `alwaysApply: true` omits frontmatter so the rule
+    stays always-on, including when Cursor also set `globs`.
+    """
+    meta, body = parse_frontmatter(content)
+    always = str(meta.get("alwaysApply", "")).lower() in {"true", "yes", "1"}
+    paths = [] if always else cursor_rule_globs(content)
+    text = body.lstrip("\n")
+    if text and not text.endswith("\n"):
+        text += "\n"
+    if not paths:
+        return text
+    lines = ["---", "paths:"]
+    for item in paths:
+        lines.append(f"  - {json.dumps(item, ensure_ascii=False)}")
+    lines.extend(["---", ""])
+    return "\n".join(lines) + text
+
+
+def cursor_rule_to_instruction_markdown(content: str) -> str:
+    """Project a Cursor rule into plain instruction markdown.
+
+    Gemini, OpenCode, and Pi have no `paths` field. `alwaysApply: true` omits
+    scope. Other rules keep globs in an HTML comment ahead of the body.
+    """
+    meta, body = parse_frontmatter(content)
+    always = str(meta.get("alwaysApply", "")).lower() in {"true", "yes", "1"}
+    paths = [] if always else cursor_rule_globs(content)
+    text = body.lstrip("\n")
+    if text and not text.endswith("\n"):
+        text += "\n"
+    if not paths:
+        return text
+    return f"<!-- paths: {', '.join(paths)} -->\n\n{text}"
+
+
 def mdc_to_markdown(content: str) -> str:
     """Strip Cursor-only rule keys; keep description as body preface if useful."""
     meta, body = parse_frontmatter(content)

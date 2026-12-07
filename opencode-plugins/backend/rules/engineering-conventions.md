@@ -1,4 +1,11 @@
-# 工程规范（分层、日志、链路追踪、CI/CD、版本锁定）
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+  - "**/Makefile"
+  - "**/.gitlab-ci.yml"
+  - "go.mod"
+---
 
 # 工程规范
 

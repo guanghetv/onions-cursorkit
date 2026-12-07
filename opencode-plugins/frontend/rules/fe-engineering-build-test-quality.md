@@ -1,4 +1,16 @@
-# 构建、类型检查、测试与代码质量闸门的通用规范。编辑构建配置、测试配置或 CI 时加载。
+---
+alwaysApply: false
+globs:
+  - "**/vite.config.*"
+  - "**/vitest.config.*"
+  - "**/playwright.config.*"
+  - "**/cypress.config.*"
+  - "**/eslint.config.*"
+  - "**/.eslintrc*"
+  - "**/tsconfig*.json"
+  - "**/.github/workflows/**"
+  - "**/.gitlab-ci.yml"
+---
 
 # 前端工程：构建、测试与质量
 

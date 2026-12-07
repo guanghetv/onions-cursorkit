@@ -29,7 +29,8 @@ temp/
 .tmp/
 
 .cursor/
-.claude/
+# 只忽略仓库根本地 Claude 配置。claude-plugins/<name>/.claude/rules 是生成物，必须入库。
+/.claude/
 .codex/
 # Onion SDD 本地运行态（兜底指针，无需同步到仓库）
 .onion-sdd/

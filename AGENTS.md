@@ -46,6 +46,6 @@ python3 packaging/cli.py check --plugin <name>
 
 全量：`python3 packaging/cli.py sync --all && python3 packaging/cli.py check --all`。
 
-端差异（rules→skills、MCP `type`、Gemini TOML、Agent Plugins 1.0 清单）只写在 `packaging/adapters/`，不要在生成目录里打补丁。
+端差异（Claude / Gemini hooks、OpenCode `plugins/onion-rules`、Pi `extensions/onion-rules.js`、Agent Plugins rules→skills、MCP `type`、Gemini TOML、Agent Plugins 1.0 清单）只写在 `packaging/adapters/`，不要在生成目录里打补丁。
 
 详见 [docs/multi-agent-plugins.md](docs/multi-agent-plugins.md)。

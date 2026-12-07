@@ -27,7 +27,7 @@
 | 文件 | 指向 |
 |------|------|
 | `.cursor-plugin/marketplace.json` | `plugins/<name>/`（`pluginRoot: plugins`） |
-| `.claude-plugin/marketplace.json` | `./claude-plugins/<name>/`（Claude 专用投影，含合规后的 skills / MCP） |
+| `.claude-plugin/marketplace.json` | `./claude-plugins/<name>/`（Claude 专用投影：skills、commands、`.claude/rules`、MCP） |
 
 Codex / ChatGPT Enterprise 可直接 Import 该 Claude marketplace（见 [plugin-management](https://learn.chatgpt.com/zh-Hans/docs/enterprise/plugin-management)）。
 
@@ -55,7 +55,7 @@ python3 packaging/cli.py check --agent gemini --plugin onion-sdd
 | 来源 | Claude | Pi | Gemini | OpenCode | Agent Plugins |
 |------|--------|----|--------|----------|----------------|
 | `skills/` | `skills/` | `skills/` | `skills/` | `skills/` | `skills/` |
-| `rules/` | `skills/` | `skills/` | `skills/` | `rules/*.md` | `skills/` |
+| `rules/` | `hooks/` + `scripts/onion-rules.js` + `rules/*.md` | `extensions/onion-rules.js` + `rules/*.md` | `hooks/` + `scripts/onion-rules.js` + `rules/*.md` | `plugins/onion-rules` + `rules/*.md` | `skills/` |
 | `commands/` | `commands/*.md` | `prompts/*.md` | `commands/*.toml` | `commands/*.md` | `skills/<命令名>/` |
 
 ## 产出目录

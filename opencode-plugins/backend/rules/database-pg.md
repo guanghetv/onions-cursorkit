@@ -1,4 +1,11 @@
-# PostgreSQL 数据库规范（建表、索引、SQL、事务、连接池）
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+  - "**/migrations/**"
+  - "**/db/**"
+  - "**/sql/**"
+---
 
 # PostgreSQL 数据库规范
 

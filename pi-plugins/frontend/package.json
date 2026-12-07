@@ -11,6 +11,9 @@
   "pi": {
     "skills": [
       "./skills"
+    ],
+    "extensions": [
+      "./extensions/onion-rules.js"
     ]
   }
 }

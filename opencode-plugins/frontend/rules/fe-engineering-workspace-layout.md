@@ -1,4 +1,11 @@
-# 单仓库前端工程的目录与模块边界约定。编辑应用源码、入口 HTML、各包 package.json 或静态资源目录时加载；与 Monorepo 叠加时请同时参考 fe-engineering-monorepo。
+---
+alwaysApply: false
+globs:
+  - "**/package.json"
+  - "**/index.html"
+  - "**/src/**"
+  - "**/public/**"
+---
 
 # 前端工程：工作区与目录结构（单仓库为主）
 

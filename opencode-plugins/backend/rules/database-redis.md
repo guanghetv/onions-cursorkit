@@ -1,4 +1,8 @@
-# Redis 使用规范（key 设计、bigkey、过期、命令、缓存一致性）
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+---
 
 # Redis 使用规范
 

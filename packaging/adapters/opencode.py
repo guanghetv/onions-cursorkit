@@ -7,7 +7,18 @@ import shutil
 from pathlib import Path
 
 from packaging.adapters.base import BaseAdapter
-from packaging.core import AGENT_ROOTS, plugin_source_dir, write_json
+from packaging.core import (
+    AGENT_ROOTS,
+    plugin_source_dir,
+    write_json,
+)
+from packaging.rules_inject import (
+    OPENCODE_PLUGIN_JS,
+    rule_records,
+    validate_rule_markdown,
+    write_opencode_plugin,
+    write_rule_markdown_files,
+)
 
 
 class OpenCodeAdapter(BaseAdapter):
@@ -15,7 +26,15 @@ class OpenCodeAdapter(BaseAdapter):
 
     def sync(self, name: str) -> Path:
         target = self._prepare_target(name)
-        for component in ("skills", "commands", "rules", "scripts", "references", "assets"):
+        for component in (
+            "skills",
+            "commands",
+            "rules",
+            "scripts",
+            "references",
+            "assets",
+            "plugins",
+        ):
             path = target / component
             if path.exists():
                 shutil.rmtree(path)
@@ -26,7 +45,7 @@ class OpenCodeAdapter(BaseAdapter):
 
         self._copy_skills(name, target)
         self._copy_commands_md(name, target)
-        self._copy_rules_as_md(name, target)
+        self._project_opencode_rules(name, target)
         self._copy_optional_dirs(name, target, ("scripts", "references", "assets"))
 
         source = plugin_source_dir(name)
@@ -54,7 +73,7 @@ class OpenCodeAdapter(BaseAdapter):
                 "OpenCode plugin directories projected from `plugins/`.\n"
                 "Reference a plugin in `opencode.json`:\n\n"
                 "```json\n"
-                '{ "plugins": ["./opencode-plugins/<plugin>"] }\n'
+                '{ "plugins": ["./opencode-plugins/<plugin>/plugins/onion-rules"] }\n'
                 "```\n",
                 encoding="utf-8",
             )
@@ -84,4 +103,49 @@ class OpenCodeAdapter(BaseAdapter):
                         errors.append(f"{commands / path.name}: missing")
         if (target / ".cursor-plugin").exists():
             errors.append(f"{target}: must not contain .cursor-plugin")
+        errors.extend(self._validate_skills_match_source(name, target))
+        errors.extend(self._validate_opencode_rules(name, target))
+        return errors
+
+    def _project_opencode_rules(self, name: str, target: Path) -> None:
+        records = rule_records(plugin_source_dir(name) / "rules")
+        config_path = target / "opencode.json"
+        if not records:
+            if config_path.exists():
+                config_path.unlink()
+            return
+        write_rule_markdown_files(target, records)
+        write_opencode_plugin(target / "plugins" / "onion-rules")
+        write_json(config_path, {"plugins": ["./plugins/onion-rules"]})
+
+    def _validate_opencode_rules(self, name: str, target: Path) -> list[str]:
+        records = rule_records(plugin_source_dir(name) / "rules")
+        config_path = target / "opencode.json"
+        plugin_index = target / "plugins" / "onion-rules" / "index.js"
+        rules_dir = target / "rules"
+        if not records:
+            errors = []
+            if config_path.exists():
+                errors.append(f"{config_path}: plugins config written without rules")
+            if plugin_index.exists():
+                errors.append(f"{plugin_index}: plugin written without rules")
+            return errors
+        errors: list[str] = []
+        errors.extend(validate_rule_markdown(rules_dir, records, "OpenCode"))
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return [f"{config_path}: invalid plugins config ({exc})"]
+        if config.get("plugins") != ["./plugins/onion-rules"]:
+            errors.append(
+                f"{config_path}: plugins must be ['./plugins/onion-rules']"
+            )
+        if config.get("instructions"):
+            errors.append(
+                f"{config_path}: remove instructions; rules load through the plugin"
+            )
+        if not plugin_index.is_file():
+            errors.append(f"{plugin_index}: missing OpenCode rules plugin")
+        elif plugin_index.read_text(encoding="utf-8") != OPENCODE_PLUGIN_JS:
+            errors.append(f"{plugin_index}: OpenCode rules plugin drifted")
         return errors

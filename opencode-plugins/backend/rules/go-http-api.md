@@ -1,4 +1,8 @@
-# Go HTTP 接口返回值规范（状态码）
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+---
 
 # HTTP 接口返回值规范
 

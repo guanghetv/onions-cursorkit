@@ -1,4 +1,16 @@
-# Onion SDD guardrails for mini/light/full OpenSpec changes.
+---
+alwaysApply: false
+globs:
+  - "openspec/**"
+  - "**/*.vue"
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.ts"
+  - "**/*.js"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.less"
+---
 
 # Onion SDD 规则
 

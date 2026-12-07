@@ -1,4 +1,12 @@
-# 多环境构建、产物与发布/部署检查项的通用规范。编辑 CI/CD、Dockerfile 或构建模式相关配置时加载。
+---
+alwaysApply: false
+globs:
+  - "**/.github/workflows/**"
+  - "**/.gitlab-ci.yml"
+  - "**/Dockerfile*"
+  - "**/vite.config.*"
+  - "**/.env.example"
+---
 
 # 前端工程：发布与部署
 

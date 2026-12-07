@@ -1,4 +1,16 @@
-# Node 运行时、包管理器、锁文件与本地/CI 环境对齐的通用规范。编辑 package.json、锁文件或环境相关文件时加载。
+---
+alwaysApply: false
+globs:
+  - "**/package.json"
+  - "pnpm-lock.yaml"
+  - "package-lock.json"
+  - "yarn.lock"
+  - ".npmrc"
+  - ".yarnrc.yml"
+  - ".nvmrc"
+  - ".node-version"
+  - "**/.env.example"
+---
 
 # 前端工程：工具链与环境
 

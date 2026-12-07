@@ -1,4 +1,11 @@
-# | 既有代码的性能诊断与修复清单。当用户表达 「优化/重构/性能问题/卡顿/慢/首屏慢/打开慢/瀑布流/加载慢/打包过大/包体积/ Lighthouse/INP/LCP」等优化意图，或要求 review/audit 既有代码时加载本规则， 先扫描信号、定位问题，再显式调用 user-optimization/ 下对应 skill 给出修复方案。
+---
+alwaysApply: false
+globs:
+  - "**/*.{vue"
+  - "ts"
+  - "tsx"
+  - "jsx}"
+---
 
 # 性能重构 / 诊断清单
 

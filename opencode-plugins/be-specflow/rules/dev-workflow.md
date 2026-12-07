@@ -1,4 +1,10 @@
-# 本项目使用 Superpowers + OpenSpec 融合的后端研发工作流。当涉及后端需求开发、API 实现、联调、提测时自动应用。完整纪律嵌入 skills/dev-workflow/SKILL.md「OpenSpec + Superpowers 强制纪律」。
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+  - "**/*.proto"
+  - "openspec/**"
+---
 
 # ⛔ 写入门禁（本 Rule 被 glob 触发时强制生效）
 

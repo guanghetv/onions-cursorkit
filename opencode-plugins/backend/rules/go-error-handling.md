@@ -1,4 +1,8 @@
-# Go 错误处理规范（panic 限制、错误返回、调用方处理）
+---
+alwaysApply: false
+globs:
+  - "**/*.go"
+---
 
 # Go 错误处理规范
 

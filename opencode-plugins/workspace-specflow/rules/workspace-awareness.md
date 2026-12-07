@@ -1,4 +1,9 @@
-# 当前工作区是一个 specs 仓库（含 requirements/ 和 workspace-repos.json），启用 workspace-specflow 多角色协作工作流。
+---
+alwaysApply: false
+globs:
+  - "requirements/**"
+  - "**/workspace-repos.json"
+---
 
 # Workspace Specflow 多角色协作工作流（全局意识）
 

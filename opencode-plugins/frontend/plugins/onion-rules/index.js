@@ -1,0 +1,128 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Plugin } from "@opencode/plugin";
+
+
+function matchGlob(relPath, pattern) {
+  const norm = String(relPath).replace(/\\/g, "/").replace(/^\.\//, "");
+  const pat = String(pattern).replace(/\\/g, "/");
+  const target = pat.includes("/") ? norm : norm.split("/").pop();
+  return globRegExp(pat).test(target);
+}
+
+function globRegExp(pattern) {
+  let re = "";
+  let i = 0;
+  while (i < pattern.length) {
+    if (pattern.startsWith("**/", i)) {
+      re += "(?:.*/)?";
+      i += 3;
+      continue;
+    }
+    if (pattern.startsWith("**", i)) {
+      re += ".*";
+      i += 2;
+      continue;
+    }
+    const ch = pattern[i];
+    if (ch === "*") {
+      re += "[^/]*";
+      i += 1;
+      continue;
+    }
+    if (ch === "?") {
+      re += "[^/]";
+      i += 1;
+      continue;
+    }
+    re += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    i += 1;
+  }
+  return new RegExp("^" + re + "$");
+}
+
+function toolPath(input) {
+  if (!input || typeof input !== "object") return "";
+  const value = input.path || input.filePath || input.file_path || "";
+  return typeof value === "string" ? value : "";
+}
+
+function matchesPath(filePath, globs, cwd, pathApi) {
+  const rel = pathApi.relative(cwd, pathApi.resolve(cwd, filePath)).replace(/\\/g, "/");
+  return globs.some((pattern) => matchGlob(rel, pattern));
+}
+
+function formatRules(selected) {
+  return selected.map((rule) => rule.body.trimEnd()).join("\n\n---\n\n");
+}
+
+function loadRules(rulesDir) {
+  let names = [];
+  try {
+    names = readdirSync(rulesDir).filter((name) => name.endsWith(".md")).sort();
+  } catch {
+    return [];
+  }
+  return names.map((name) => parseRuleFile(name, readFileSync(join(rulesDir, name), "utf8")));
+}
+
+function parseRuleFile(filename, text) {
+  const id = filename.replace(/\.md$/, "");
+  const matched = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (!matched) return { id, alwaysApply: false, globs: [], body: text };
+  const meta = matched[1];
+  const alwaysApply = /^alwaysApply:\s*(true|yes|1)\s*$/m.test(meta);
+  const globs = alwaysApply
+    ? []
+    : [...meta.matchAll(/^  - (".*")\s*$/gm)].map((item) => JSON.parse(item[1]));
+  let body = text.slice(matched[0].length).replace(/^\n/, "");
+  if (body && !body.endsWith("\n")) body += "\n";
+  return { id, alwaysApply, globs, body };
+}
+
+
+const pluginDir = dirname(fileURLToPath(import.meta.url));
+const packageRoot = dirname(dirname(pluginDir));
+const rules = loadRules(join(packageRoot, "rules"));
+const FILE_TOOLS = new Set(["read", "edit", "write"]);
+
+export default Plugin.define({
+  id: "onion-cursor-rules",
+  setup: async (ctx) => {
+    const injected = new Set();
+
+    await ctx.session.hook("context", (event) => {
+      const always = rules.filter((rule) => rule.alwaysApply);
+      if (!always.length) return;
+      event.system.push({ type: "text", text: formatRules(always) });
+    });
+
+    await ctx.tool.hook("execute.after", async (event) => {
+      if (!FILE_TOOLS.has(event.tool)) return;
+      const filePath = toolPath(event.input || {});
+      if (!filePath) return;
+      const cwd = process.cwd();
+      const fresh = rules.filter(
+        (rule) =>
+          !rule.alwaysApply &&
+          !injected.has(rule.id) &&
+          Array.isArray(rule.globs) &&
+          matchesPath(filePath, rule.globs, cwd, { relative, resolve }),
+      );
+      if (!fresh.length) return;
+      for (const rule of fresh) {
+        injected.add(rule.id);
+        if (ctx.session.instructions?.entry?.put && event.sessionID) {
+          await ctx.session.instructions.entry.put({
+            sessionID: event.sessionID,
+            key: `onion-rule-${rule.id}`,
+            value: rule.body.trimEnd(),
+          });
+        } else {
+          // Fallback: no keyed instruction API; rely on next context assembly only.
+        }
+      }
+    });
+  },
+});

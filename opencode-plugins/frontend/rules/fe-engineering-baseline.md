@@ -1,4 +1,6 @@
-# 前端工程化总则：技术栈以 frontend-tech-stack-skill 为准；与 fe-engineering-* 分项规则配合使用。
+---
+alwaysApply: true
+---
 
 # 前端工程化总则（常驻）
 

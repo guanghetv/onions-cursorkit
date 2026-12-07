@@ -1,4 +1,16 @@
-# Monorepo（pnpm/npm/yarn workspaces + 任务编排）下的包边界、依赖协议与构建过滤约定。仅在检测到 workspace / 任务编排配置时由编辑器动态加载。
+---
+alwaysApply: false
+globs:
+  - "pnpm-workspace.yaml"
+  - "pnpm-workspace.yml"
+  - "**/pnpm-workspace.yaml"
+  - "**/pnpm-workspace.yml"
+  - "turbo.json"
+  - "**/turbo.json"
+  - "lerna.json"
+  - "nx.json"
+  - "**/nx.json"
+---
 
 # 前端工程：Monorepo 补充规范
 

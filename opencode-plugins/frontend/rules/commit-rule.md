@@ -1,4 +1,6 @@
-# Commit 信息规范：约定式提交格式、类型与中文描述要求。
+---
+alwaysApply: true
+---
 
 # Commit 信息规范
 
