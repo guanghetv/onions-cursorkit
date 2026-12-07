@@ -5,6 +5,23 @@ import { Plugin } from "@opencode/plugin";
 
 
 function matchGlob(relPath, pattern) {
+  return expandBraces(String(pattern)).some((item) => matchOne(relPath, item));
+}
+
+function expandBraces(pattern) {
+  const start = pattern.indexOf("{");
+  if (start < 0) return [pattern];
+  const end = pattern.indexOf("}", start);
+  if (end < 0) return [pattern];
+  const prefix = pattern.slice(0, start);
+  const suffix = pattern.slice(end + 1);
+  return pattern
+    .slice(start + 1, end)
+    .split(",")
+    .flatMap((part) => expandBraces(prefix + part + suffix));
+}
+
+function matchOne(relPath, pattern) {
   const norm = String(relPath).replace(/\\/g, "/").replace(/^\.\//, "");
   const pat = String(pattern).replace(/\\/g, "/");
   const target = pat.includes("/") ? norm : norm.split("/").pop();

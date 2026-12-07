@@ -272,6 +272,31 @@ def sanitize_skill_frontmatter(content: str) -> str:
     return "---\n" + "\n".join(sanitized) + body
 
 
+def _split_glob_list(raw: str) -> list[str]:
+    """Split a comma-separated glob list. Commas inside `{a,b}` stay intact."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for char in raw:
+        if char == "{":
+            depth += 1
+            buf.append(char)
+        elif char == "}":
+            depth = max(0, depth - 1)
+            buf.append(char)
+        elif char == "," and depth == 0:
+            part = "".join(buf).strip().strip("\"'")
+            if part:
+                parts.append(part)
+            buf = []
+        else:
+            buf.append(char)
+    part = "".join(buf).strip().strip("\"'")
+    if part:
+        parts.append(part)
+    return parts
+
+
 def cursor_rule_globs(content: str) -> list[str]:
     """Read Cursor rule `globs` as a list. Comma-separated strings and YAML lists both work."""
     match = FRONTMATTER_RE.match(content)
@@ -288,11 +313,7 @@ def cursor_rule_globs(content: str) -> list[str]:
             if raw in {"", "|", ">", "|-", ">-", "|+", ">+"}:
                 collecting = True
                 continue
-            return [
-                part.strip().strip("\"'")
-                for part in raw.split(",")
-                if part.strip().strip("\"'")
-            ]
+            return _split_glob_list(raw)
         if re.match(r"^[A-Za-z][A-Za-z0-9_-]*:\s*", line):
             break
         item = re.match(r"^\s*-\s+(.*)$", line)

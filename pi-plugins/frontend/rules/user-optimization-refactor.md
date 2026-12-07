@@ -1,10 +1,7 @@
 ---
 alwaysApply: false
 globs:
-  - "**/*.{vue"
-  - "ts"
-  - "tsx"
-  - "jsx}"
+  - "**/*.{vue,ts,tsx,jsx}"
 ---
 
 # 性能重构 / 诊断清单

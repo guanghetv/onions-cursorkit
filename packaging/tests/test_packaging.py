@@ -11,6 +11,7 @@ from pathlib import Path
 
 from packaging.core import (
     MARKETPLACE_PATH,
+    cursor_rule_globs,
     cursor_rule_to_claude_rule,
     cursor_rule_to_instruction_markdown,
     make_source_lock,
@@ -18,6 +19,7 @@ from packaging.core import (
     validate_cursor_isolation,
 )
 from packaging.project import check, sync
+from packaging.rules_inject import load_rendered_rules, match_glob, scoped_rule_ids
 
 
 class PackagingTests(unittest.TestCase):
@@ -294,7 +296,12 @@ class PackagingTests(unittest.TestCase):
         sync(agent="claude", plugin="backend")
         script = Path("claude-plugins/backend/scripts/onion-rules.js").resolve()
         with tempfile.TemporaryDirectory() as tmp:
-            env = {**os.environ, "CLAUDE_PLUGIN_DATA": tmp}
+            trace = Path(tmp) / "trace.jsonl"
+            env = {
+                **os.environ,
+                "CLAUDE_PLUGIN_DATA": tmp,
+                "ONION_RULES_TRACE": str(trace),
+            }
             start = subprocess.run(
                 ["node", str(script)],
                 input=json.dumps(
@@ -356,6 +363,16 @@ class PackagingTests(unittest.TestCase):
             )
             self.assertEqual(again.returncode, 0, again.stderr)
             self.assertEqual(again.stdout.strip(), "{}")
+            rows = [
+                json.loads(line)
+                for line in trace.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            self.assertEqual(rows[0]["event"], "SessionStart")
+            self.assertIn("security-compliance", rows[0]["injected"])
+            self.assertNotIn("go-coding-style", rows[0]["injected"])
+            self.assertIn("go-coding-style", rows[1]["injected"])
+            self.assertEqual(rows[2]["injected"], [])
 
     def test_pi_extension_injects_rules_by_cursor_globs(self) -> None:
         sync(agent="pi", plugin="backend")
@@ -380,6 +397,9 @@ const cases = [
   ["internal/migrations/001.sql", "**/migrations/**", true],
   ["Makefile", "**/Makefile", true],
   [".gitlab-ci.yml", "**/.gitlab-ci.yml", true],
+  ["src/App.tsx", "**/*.{{vue,ts,tsx,jsx}}", true],
+  ["README.md", "**/*.{{vue,ts,tsx,jsx}}", false],
+  ["src/App.tsx", "**/src/**", true],
 ];
 for (const [filePath, pattern, expected] of cases) {{
   if (matchGlob(filePath, pattern) !== expected) {{
@@ -400,6 +420,26 @@ for (const [filePath, pattern, expected] of cases) {{
         )
         self.assertIn('pi.on("before_agent_start"', source)
         self.assertIn('["read", "edit", "write"]', source)
+
+    def test_brace_globs_stay_one_pattern(self) -> None:
+        braced = cursor_rule_globs(
+            '---\nglobs: "**/*.{vue,ts,tsx,jsx}, **/package.json"\n---\n\n# x\n'
+        )
+        self.assertEqual(braced, ["**/*.{vue,ts,tsx,jsx}", "**/package.json"])
+        sync(agent="claude", plugin="frontend")
+        rules = load_rendered_rules(Path("claude-plugins/frontend/rules"))
+        by_id = {rule["id"]: rule for rule in rules}
+        self.assertEqual(
+            by_id["user-optimization-refactor"]["globs"],
+            ["**/*.{vue,ts,tsx,jsx}"],
+        )
+        tsx = scoped_rule_ids(rules, "src/App.tsx")
+        self.assertIn("user-optimization-refactor", tsx)
+        self.assertIn("user-optimization-new-feature", tsx)
+        self.assertIn("fe-engineering-workspace-layout", tsx)
+        readme = scoped_rule_ids(rules, "README.md")
+        self.assertNotIn("user-optimization-refactor", readme)
+        self.assertNotIn("user-optimization-new-feature", readme)
 
     def test_agent_plugins_package_layout(self) -> None:
         sync(agent="agent-plugins", plugin="backend")

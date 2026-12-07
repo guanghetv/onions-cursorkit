@@ -1,10 +1,27 @@
-import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, appendFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 
 function matchGlob(relPath, pattern) {
+  return expandBraces(String(pattern)).some((item) => matchOne(relPath, item));
+}
+
+function expandBraces(pattern) {
+  const start = pattern.indexOf("{");
+  if (start < 0) return [pattern];
+  const end = pattern.indexOf("}", start);
+  if (end < 0) return [pattern];
+  const prefix = pattern.slice(0, start);
+  const suffix = pattern.slice(end + 1);
+  return pattern
+    .slice(start + 1, end)
+    .split(",")
+    .flatMap((part) => expandBraces(prefix + part + suffix));
+}
+
+function matchOne(relPath, pattern) {
   const norm = String(relPath).replace(/\\/g, "/").replace(/^\.\//, "");
   const pat = String(pattern).replace(/\\/g, "/");
   const target = pat.includes("/") ? norm : norm.split("/").pop();
@@ -140,6 +157,13 @@ function emit(eventName, additionalContext) {
   );
 }
 
+function traceDecision(entry, cwd) {
+  const marker = join(cwd || process.cwd(), ".onion-rules-trace.jsonl");
+  const file = process.env.ONION_RULES_TRACE || (existsSync(marker) ? marker : "");
+  if (!file) return;
+  appendFileSync(file, JSON.stringify(entry) + "\n");
+}
+
 const raw = await readStdin();
 let event = {};
 try {
@@ -164,15 +188,21 @@ if (!isToolEvent) {
   const always = rules.filter((rule) => rule.alwaysApply);
   for (const rule of always) injected.add(rule.id);
   saveInjected(sessionId, injected);
-  emit(
-    eventName || "SessionStart",
-    always.length ? formatRules(always) : "",
+  const outName = eventName || "SessionStart";
+  traceDecision(
+    {
+      event: outName,
+      injected: always.map((rule) => rule.id),
+    },
+    cwd,
   );
+  emit(outName, always.length ? formatRules(always) : "");
 } else {
   const input = event.tool_input || event.toolInput || event.input || {};
   const filePath = toolPath(input);
   const outName = eventName || "PostToolUse";
   if (!filePath) {
+    traceDecision({ event: outName, path: "", injected: [] }, cwd);
     emit(outName, "");
   } else {
     const fresh = rules.filter(
@@ -184,6 +214,14 @@ if (!isToolEvent) {
     );
     for (const rule of fresh) injected.add(rule.id);
     saveInjected(sessionId, injected);
+    traceDecision(
+      {
+        event: outName,
+        path: filePath,
+        injected: fresh.map((rule) => rule.id),
+      },
+      cwd,
+    );
     emit(outName, fresh.length ? formatRules(fresh) : "");
   }
 }

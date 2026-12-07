@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from packaging.core import cursor_rule_globs, iter_files, parse_frontmatter, write_json
@@ -10,6 +11,23 @@ from packaging.core import cursor_rule_globs, iter_files, parse_frontmatter, wri
 # Shared helpers inlined into each runtime (no package import across agents).
 MATCH_HELPERS_JS = r"""
 function matchGlob(relPath, pattern) {
+  return expandBraces(String(pattern)).some((item) => matchOne(relPath, item));
+}
+
+function expandBraces(pattern) {
+  const start = pattern.indexOf("{");
+  if (start < 0) return [pattern];
+  const end = pattern.indexOf("}", start);
+  if (end < 0) return [pattern];
+  const prefix = pattern.slice(0, start);
+  const suffix = pattern.slice(end + 1);
+  return pattern
+    .slice(start + 1, end)
+    .split(",")
+    .flatMap((part) => expandBraces(prefix + part + suffix));
+}
+
+function matchOne(relPath, pattern) {
   const norm = String(relPath).replace(/\\/g, "/").replace(/^\.\//, "");
   const pat = String(pattern).replace(/\\/g, "/");
   const target = pat.includes("/") ? norm : norm.split("/").pop();
@@ -112,6 +130,98 @@ def rule_records(source: Path) -> list[dict]:
     return records
 
 
+def expand_braces(pattern: str) -> list[str]:
+    start = pattern.find("{")
+    if start < 0:
+        return [pattern]
+    end = pattern.find("}", start)
+    if end < 0:
+        return [pattern]
+    prefix, suffix = pattern[:start], pattern[end + 1 :]
+    return [
+        item
+        for part in pattern[start + 1 : end].split(",")
+        for item in expand_braces(prefix + part + suffix)
+    ]
+
+
+def match_glob(rel_path: str, pattern: str) -> bool:
+    return any(_match_one(rel_path, item) for item in expand_braces(pattern))
+
+
+def _match_one(rel_path: str, pattern: str) -> bool:
+    norm = rel_path.replace("\\", "/").removeprefix("./")
+    pat = pattern.replace("\\", "/")
+    target = norm if "/" in pat else norm.rsplit("/", 1)[-1]
+    return re.fullmatch(_glob_regex(pat), target) is not None
+
+
+def _glob_regex(pattern: str) -> str:
+    regex = ""
+    index = 0
+    while index < len(pattern):
+        if pattern.startswith("**/", index):
+            regex += "(?:.*/)?"
+            index += 3
+            continue
+        if pattern.startswith("**", index):
+            regex += ".*"
+            index += 2
+            continue
+        char = pattern[index]
+        if char == "*":
+            regex += "[^/]*"
+            index += 1
+            continue
+        if char == "?":
+            regex += "[^/]"
+            index += 1
+            continue
+        regex += re.escape(char)
+        index += 1
+    return regex
+
+
+def load_rendered_rules(rules_dir: Path) -> list[dict]:
+    records = []
+    if not rules_dir.is_dir():
+        return records
+    for path in sorted(rules_dir.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        matched = re.match(r"^---\n([\s\S]*?)\n---\n?", text)
+        always = False
+        globs: list[str] = []
+        body = text
+        if matched:
+            meta = matched.group(1)
+            always = bool(re.search(r"^alwaysApply:\s*(true|yes|1)\s*$", meta, re.M))
+            if not always:
+                globs = [
+                    json.loads(item)
+                    for item in re.findall(r'^  - (".*")\s*$', meta, re.M)
+                ]
+            body = text[matched.end() :].removeprefix("\n")
+        records.append(
+            {
+                "id": path.stem,
+                "alwaysApply": always,
+                "globs": globs,
+                "body": body,
+            }
+        )
+    return records
+
+
+def scoped_rule_ids(records: list[dict], rel_path: str) -> list[str]:
+    matched = []
+    for record in records:
+        if record["alwaysApply"]:
+            continue
+        if any(match_glob(rel_path, pattern) for pattern in record["globs"]):
+            matched.append(record["id"])
+    return matched
+
+
 def render_rule_markdown(record: dict) -> str:
     lines = ["---", f"alwaysApply: {'true' if record['alwaysApply'] else 'false'}"]
     globs = [] if record["alwaysApply"] else list(record["globs"])
@@ -205,7 +315,7 @@ def gemini_hooks_json() -> dict:
 
 
 COMMAND_HOOK_JS = (
-    r"""import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+    r"""import { readFileSync, readdirSync, mkdirSync, writeFileSync, appendFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -272,6 +382,13 @@ function emit(eventName, additionalContext) {
   );
 }
 
+function traceDecision(entry, cwd) {
+  const marker = join(cwd || process.cwd(), ".onion-rules-trace.jsonl");
+  const file = process.env.ONION_RULES_TRACE || (existsSync(marker) ? marker : "");
+  if (!file) return;
+  appendFileSync(file, JSON.stringify(entry) + "\n");
+}
+
 const raw = await readStdin();
 let event = {};
 try {
@@ -296,15 +413,21 @@ if (!isToolEvent) {
   const always = rules.filter((rule) => rule.alwaysApply);
   for (const rule of always) injected.add(rule.id);
   saveInjected(sessionId, injected);
-  emit(
-    eventName || "SessionStart",
-    always.length ? formatRules(always) : "",
+  const outName = eventName || "SessionStart";
+  traceDecision(
+    {
+      event: outName,
+      injected: always.map((rule) => rule.id),
+    },
+    cwd,
   );
+  emit(outName, always.length ? formatRules(always) : "");
 } else {
   const input = event.tool_input || event.toolInput || event.input || {};
   const filePath = toolPath(input);
   const outName = eventName || "PostToolUse";
   if (!filePath) {
+    traceDecision({ event: outName, path: "", injected: [] }, cwd);
     emit(outName, "");
   } else {
     const fresh = rules.filter(
@@ -316,6 +439,14 @@ if (!isToolEvent) {
     );
     for (const rule of fresh) injected.add(rule.id);
     saveInjected(sessionId, injected);
+    traceDecision(
+      {
+        event: outName,
+        path: filePath,
+        injected: fresh.map((rule) => rule.id),
+      },
+      cwd,
+    );
     emit(outName, fresh.length ? formatRules(fresh) : "");
   }
 }
