@@ -17,9 +17,10 @@ https://gitlab.yc345.tv/backend/cursorkit
 | Gemini CLI | `gemini-plugins/<name>/` | `skills/` | `commands/*.toml` | `hooks/` + `scripts/onion-rules.js`。扩展启用后按 Cursor 条件注入 |
 | OpenCode | `opencode-plugins/<name>/` | `skills/` | `commands/*.md` | `plugins/onion-rules`。在 `opencode.json` 的 `plugins` 里引用后按 Cursor 条件注入 |
 | Pi | `pi-plugins/<name>/` | `skills/` | `prompts/*.md` | `extensions/onion-rules.js`。`pi install` 后按 Cursor 条件注入 |
-| Agent Plugins / Codex | `agent-plugins/<name>/` | `skills/` | 收进 `skills/` | 收进 `skills/`（v1 无 hooks，无法按路径门控） |
+| Codex | `claude-plugins/<name>/` | `skills/` | `commands/*.md` | 与 Claude Code 相同：`hooks/` + `scripts/onion-rules.js` |
+| Agent Plugins | `agent-plugins/<name>/` | `skills/` | 收进 `skills/` | 收进 `skills/`（v1 无 hooks，无法按路径门控） |
 
-Claude / Gemini / OpenCode / Pi 共用同一套语义：`alwaysApply: true` 在会话开始进入上下文；其余规则在读写文件路径命中 Cursor `globs` 时注入。Agent Plugins 1.0 只有 skills 与 MCP，rules 仍折进 skills。
+Claude / Gemini / OpenCode / Pi / Codex 共用同一套语义：`alwaysApply: true` 在会话开始进入上下文；其余规则在读写文件路径命中 Cursor `globs` 时注入。Agent Plugins 1.0 只有 skills 与 MCP，rules 仍折进 skills。
 
 ## 仓库结构
 
@@ -92,7 +93,7 @@ claude --plugin-dir ./claude-plugins/backend
 claude plugin validate ./claude-plugins/backend
 ```
 
-安装后 skills、commands 与 hooks 由插件加载。有 rules 的包含 `hooks/hooks.json` 与 `scripts/onion-rules.js`：`SessionStart` 注入 `alwaysApply: true` 的规则；`PostToolUse` 在 `Read` / `Edit` / `Write` 命中 `globs` 时注入其余规则。启用插件即可分发，不必再拷 `.claude/rules`。
+安装后 skills、commands 与 hooks 由插件加载。有 rules 的包含 `hooks/hooks.json` 与 `scripts/onion-rules.js`：`SessionStart` 注入 `alwaysApply: true` 的规则；`PostToolUse` 在 `Read` / `Edit` / `Write` / `Bash` 命中 `globs` 时注入其余规则。`Bash` 与 `apply_patch` 从 `command` 里解析路径。启用插件即可分发，不必再拷 `.claude/rules`。
 
 ### Gemini CLI
 
@@ -146,7 +147,7 @@ pi install ./cursorkit/pi-plugins/backend --local
 
 `agent-plugins/<name>/` 已是可加载的 [Agent Plugins 1.0](https://agent-plugins.org/specification) 目录：根上 `plugin.json`，组件是 `skills/` 与可选 `mcp.json`。Cursor 的 rules 与 commands 都在 `skills/` 里。
 
-从远端克隆后，Cursor 与 Codex 直接加载该目录：
+从远端克隆后，按 Agent Plugins 1.0 加载该目录：
 
 ```bash
 git clone https://gitlab.yc345.tv/backend/cursorkit.git
@@ -163,10 +164,14 @@ python3 packaging/cli.py pack --agent agent-plugins --plugin backend
 
 ### Codex
 
-Codex 没有单独的 `codex-plugins/`。两种加载方式：
+Codex 没有单独的 `codex-plugins/`。只使用 Claude Code 插件兼容方式：加载仓库根 `.claude-plugin/marketplace.json`，安装 `claude-plugins/<name>/`。规则由插件 hooks 注入，语义与 Claude Code 一节相同。
 
-1. 克隆 `https://gitlab.yc345.tv/backend/cursorkit` 后加载 `agent-plugins/<name>/`（与上一节相同，rules 与 commands 在 skills 里）。
-2. 企业版 Import 该仓库根目录的 `.claude-plugin/marketplace.json`，安装 Claude 投影。见 [plugin-management](https://learn.chatgpt.com/zh-Hans/docs/enterprise/plugin-management)。走这条路径时，规则注入与 Claude Code 一节相同（插件 hooks）。
+```bash
+codex plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git
+codex plugin add backend@onions-plugins
+```
+
+本仓调试可改用本地路径：`codex plugin marketplace add .`。
 
 更多投影差异与维护约束见 [`docs/multi-agent-plugins.md`](docs/multi-agent-plugins.md)。
 

@@ -374,6 +374,75 @@ class PackagingTests(unittest.TestCase):
             self.assertIn("go-coding-style", rows[1]["injected"])
             self.assertEqual(rows[2]["injected"], [])
 
+    def test_command_hook_reads_bash_and_apply_patch_paths(self) -> None:
+        sync(agent="claude", plugin="frontend")
+        hooks = json.loads(
+            Path("claude-plugins/frontend/hooks/hooks.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            hooks["hooks"]["PostToolUse"][0]["matcher"],
+            "Read|Edit|Write|Bash",
+        )
+        script = Path("claude-plugins/frontend/scripts/onion-rules.js").resolve()
+        cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {
+                **os.environ,
+                "CLAUDE_PLUGIN_DATA": tmp,
+                "ONION_RULES_TRACE": str(Path(tmp) / "trace.jsonl"),
+            }
+
+            def run(session_id: str, command: str) -> tuple[str, list[str]]:
+                trace = Path(tmp) / "trace.jsonl"
+                trace.write_text("", encoding="utf-8")
+                proc = subprocess.run(
+                    ["node", str(script)],
+                    input=json.dumps(
+                        {
+                            "hook_event_name": "PostToolUse",
+                            "session_id": session_id,
+                            "cwd": str(cwd),
+                            "tool_name": "Bash",
+                            "tool_input": {"command": command},
+                        }
+                    ),
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                rows = [
+                    json.loads(line)
+                    for line in trace.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ]
+                return proc.stdout.strip(), [row["injected"] for row in rows]
+
+            readme, readme_rows = run("bash-md", "head -n 1 README.md")
+            self.assertEqual(readme, "{}")
+            self.assertEqual(readme_rows, [[]])
+            tsx, tsx_rows = run("bash-tsx", 'head -n 1 "src/App.tsx"')
+            self.assertIn("fe-engineering-workspace-layout", tsx_rows[0])
+            self.assertIn("user-optimization-new-feature", tsx_rows[0])
+            self.assertIn("user-optimization-refactor", tsx_rows[0])
+            self.assertIn("性能重构", tsx)
+            again, again_rows = run("bash-tsx", "head -n 1 src/App.tsx")
+            self.assertEqual(again, "{}")
+            self.assertEqual(again_rows, [[]])
+            url, url_rows = run(
+                "bash-url",
+                "curl https://example.com/src/App.tsx",
+            )
+            self.assertEqual(url, "{}")
+            self.assertEqual(url_rows, [[]])
+            patch, patch_rows = run(
+                "patch-tsx",
+                "*** Begin Patch\n*** Update File: src/App.tsx\n*** End Patch\n",
+            )
+            self.assertEqual(patch_rows, [tsx_rows[0]])
+            self.assertIn("性能重构", patch)
+
     def test_pi_extension_injects_rules_by_cursor_globs(self) -> None:
         sync(agent="pi", plugin="backend")
         sync(agent="pi", plugin="fe-figma-flow")

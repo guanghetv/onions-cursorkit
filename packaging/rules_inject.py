@@ -269,7 +269,7 @@ def claude_hooks_json() -> dict:
             ],
             "PostToolUse": [
                 {
-                    "matcher": "Read|Edit|Write",
+                    "matcher": "Read|Edit|Write|Bash",
                     "hooks": [
                         {
                             "type": "command",
@@ -389,6 +389,37 @@ function traceDecision(entry, cwd) {
   appendFileSync(file, JSON.stringify(entry) + "\n");
 }
 
+function commandPaths(command) {
+  if (typeof command !== "string" || !command.trim()) return [];
+  const headers = [];
+  const headerRe = /^\*\*\* (?:Add File|Delete File|Update File|Move to):[ \t]*(.+)$/gm;
+  for (const match of command.matchAll(headerRe)) {
+    const path = match[1].trim();
+    if (path) headers.push(path);
+  }
+  if (headers.length) return headers;
+  const paths = [];
+  for (const rawToken of command.split(/\s+/)) {
+    let token = rawToken.trim();
+    if (
+      (token.startsWith("'") && token.endsWith("'") && token.length >= 2) ||
+      (token.startsWith('"') && token.endsWith('"') && token.length >= 2)
+    ) {
+      token = token.slice(1, -1);
+    }
+    if (!token || token.startsWith("-") || token.includes("://") || /^\d+$/.test(token)) continue;
+    if (token.includes("/") || token.includes(".")) paths.push(token);
+  }
+  return paths;
+}
+
+function inputPaths(input) {
+  const direct = toolPath(input);
+  if (direct) return [direct];
+  if (!input || typeof input !== "object") return [];
+  return commandPaths(input.command);
+}
+
 const raw = await readStdin();
 let event = {};
 try {
@@ -424,29 +455,33 @@ if (!isToolEvent) {
   emit(outName, always.length ? formatRules(always) : "");
 } else {
   const input = event.tool_input || event.toolInput || event.input || {};
-  const filePath = toolPath(input);
+  const paths = inputPaths(input);
   const outName = eventName || "PostToolUse";
-  if (!filePath) {
+  if (!paths.length) {
     traceDecision({ event: outName, path: "", injected: [] }, cwd);
     emit(outName, "");
   } else {
-    const fresh = rules.filter(
-      (rule) =>
-        !rule.alwaysApply &&
-        !injected.has(rule.id) &&
-        Array.isArray(rule.globs) &&
-        matchesPath(filePath, rule.globs, cwd, { relative, resolve }),
-    );
-    for (const rule of fresh) injected.add(rule.id);
+    const fresh = [];
+    for (const filePath of paths) {
+      const matched = rules.filter(
+        (rule) =>
+          !rule.alwaysApply &&
+          !injected.has(rule.id) &&
+          Array.isArray(rule.globs) &&
+          matchesPath(filePath, rule.globs, cwd, { relative, resolve }),
+      );
+      for (const rule of matched) injected.add(rule.id);
+      fresh.push(...matched);
+      traceDecision(
+        {
+          event: outName,
+          path: filePath,
+          injected: matched.map((rule) => rule.id),
+        },
+        cwd,
+      );
+    }
     saveInjected(sessionId, injected);
-    traceDecision(
-      {
-        event: outName,
-        path: filePath,
-        injected: fresh.map((rule) => rule.id),
-      },
-      cwd,
-    );
     emit(outName, fresh.length ? formatRules(fresh) : "");
   }
 }
