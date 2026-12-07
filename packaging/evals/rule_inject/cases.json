@@ -1,0 +1,26 @@
+{
+  "plugin": "frontend",
+  "steps": [
+    {
+      "id": "start",
+      "read": null,
+      "prompt": "只回复 ok。不要使用任何工具，不要读取文件。"
+    },
+    {
+      "id": "read-md",
+      "read": "README.md",
+      "prompt": "使用 Read 工具读取 README.md，然后只回复文件第一行的原文。不要读取其他文件。"
+    },
+    {
+      "id": "read-tsx",
+      "read": "src/App.tsx",
+      "prompt": "使用 Read 工具读取 src/App.tsx，然后只回复文件第一行的原文。不要读取其他文件。"
+    },
+    {
+      "id": "read-tsx-again",
+      "read": "src/App.tsx",
+      "resume_previous": true,
+      "prompt": "再次使用 Read 工具读取 src/App.tsx，然后只回复 ok。不要读取其他文件。"
+    }
+  ]
+}

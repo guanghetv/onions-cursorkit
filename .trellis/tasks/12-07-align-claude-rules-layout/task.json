@@ -1,0 +1,36 @@
+{
+  "id": "align-claude-rules-layout",
+  "name": "align-claude-rules-layout",
+  "title": "Claude rules 投影到 .claude/rules",
+  "description": "",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "wanglihui",
+  "assignee": "wanglihui",
+  "createdAt": "2026-12-07",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "feature/agents-market",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "onion": {
+      "version": 1,
+      "change_id": "align-claude-rules-layout",
+      "change_path": "openspec/changes/align-claude-rules-layout",
+      "tier": "1",
+      "phase": "verify",
+      "last_action": "Claude sync/check 与单测通过，rules 已落到 .claude/rules",
+      "last_action_at": "2026-12-07T11:49:47+08:00"
+    }
+  }
+}

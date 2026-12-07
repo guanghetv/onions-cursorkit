@@ -1,0 +1,22 @@
+{
+  "name": "@onions/workspace-specflow",
+  "version": "2.0.3",
+  "description": "统一工作区多角色协作：产品 spec 转换、测试 spec 生成、Case Flow 上传执行、进度追踪。",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "workspace-specflow"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ],
+    "extensions": [
+      "./extensions/onion-rules.js"
+    ]
+  }
+}

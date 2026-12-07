@@ -1,0 +1,36 @@
+{
+  "id": "align-gemini-opencode-pi-rules",
+  "name": "align-gemini-opencode-pi-rules",
+  "title": "Gemini OpenCode Pi 官方 rules 投影",
+  "description": "",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "wanglihui",
+  "assignee": "wanglihui",
+  "createdAt": "2026-12-07",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "feature/agents-market",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "onion": {
+      "version": 1,
+      "change_id": "align-gemini-opencode-pi-rules",
+      "change_path": "openspec/changes/align-gemini-opencode-pi-rules",
+      "tier": "1",
+      "phase": "verify",
+      "last_action": "Gemini OpenCode Pi sync/check 与单测通过",
+      "last_action_at": "2026-12-07T12:08:14+08:00"
+    }
+  }
+}

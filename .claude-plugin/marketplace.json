@@ -1,0 +1,63 @@
+{
+  "name": "onions-plugins",
+  "owner": {
+    "name": "洋葱学园",
+    "email": "lihui@guanghe.tv"
+  },
+  "metadata": {
+    "description": "洋葱插件（Claude Code marketplace，与 .cursor-plugin 平行）",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "backend",
+      "source": "./claude-plugins/backend",
+      "description": "后端开发规范"
+    },
+    {
+      "name": "common",
+      "source": "./claude-plugins/common",
+      "description": "通用规则、命令与跨栈技能（文档规范、代码审查、飞书分支等）"
+    },
+    {
+      "name": "frontend",
+      "source": "./claude-plugins/frontend",
+      "description": "前端安全与工程规范（同步自 ai-guardrails）：fe-security、技术选型守卫、页面审查、工程化标准与 fe-engineering 规则"
+    },
+    {
+      "name": "fe-figma-flow",
+      "source": "./claude-plugins/fe-figma-flow",
+      "description": "前端 Figma 还原工作流（同步自 ai-guardrails）：figma-read、img CDN 处理、响应式布局分析与实现、design-tokens，内置相关 MCP 配置"
+    },
+    {
+      "name": "fe-onion-stack",
+      "source": "./claude-plugins/fe-onion-stack",
+      "description": "前端洋葱内部技术栈（同步自 ai-guardrails）：onion-ui、onion-utils、洋葱视频、API 层规范"
+    },
+    {
+      "name": "fe-specflow",
+      "source": "./claude-plugins/fe-specflow",
+      "description": "前端 Spec-Driven 研发工作流：飞书文档/截图/文字等需求自动接入，Brainstorming → OpenSpec → TDD → 联调 → E2E 验证，全生命周期编排"
+    },
+    {
+      "name": "be-specflow",
+      "source": "./claude-plugins/be-specflow",
+      "description": "后端 Spec-Driven 研发工作流：飞书文档/截图/文字等需求自动接入，Brainstorming → design/plan → OpenSpec → TDD → 联调 → 验证 → 归档（纪律嵌入 dev-workflow skill）"
+    },
+    {
+      "name": "workspace-specflow",
+      "source": "./claude-plugins/workspace-specflow",
+      "description": "Workspace 多角色协作工作流：specs 仓库内串联 PRD、产品 spec、测试 spec、开发桥接与进度总览；与 fe-specflow / be-specflow 通过 requirement_ref 衔接"
+    },
+    {
+      "name": "go-cutover-suite",
+      "source": "./claude-plugins/go-cutover-suite",
+      "description": "Go 路由切换工作流套件：批次调度、单路由 cutover 编排、服务端调用切换、网关追踪、前端入口定位与 APISIX 路由发现"
+    },
+    {
+      "name": "onion-sdd",
+      "source": "./claude-plugins/onion-sdd",
+      "description": "通用 Onion SDD 工作流：slash command 触发、Tier 分级、OpenSpec 正文、Trellis adapter 恢复、E2E/验收门禁、check 阶段自动 AICR 审查"
+    }
+  ]
+}

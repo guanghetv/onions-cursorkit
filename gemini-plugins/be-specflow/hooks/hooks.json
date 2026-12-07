@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "onion-cursor-rules",
+            "type": "command",
+            "command": "node \"${extensionPath}/scripts/onion-rules.js\""
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "read_file|write_file|replace",
+        "hooks": [
+          {
+            "name": "onion-cursor-rules",
+            "type": "command",
+            "command": "node \"${extensionPath}/scripts/onion-rules.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

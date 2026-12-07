@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fe-specflow",
+  "version": "0.0.3",
+  "description": "前端 Spec-Driven 研发工作流：飞书/GitLab/YApi/re-check 对齐，Brainstorming → OpenSpec → TDD → 联调 → E2E → 归档",
+  "license": "MIT",
+  "author": {
+    "name": "wenli"
+  },
+  "keywords": [
+    "frontend",
+    "workflow",
+    "tdd",
+    "openspec",
+    "superpowers",
+    "e2e",
+    "spec-driven"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@onions/go-cutover-suite",
+  "version": "0.1.0",
+  "description": "Go 路由切换工作流套件：批次调度、单路由 orchestrator、服务端调用切换、网关追踪、前端入口定位与 APISIX 辅助发现。",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "go-cutover-suite"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}

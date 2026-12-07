@@ -1,0 +1,11 @@
+{
+  "name": "backend",
+  "version": "0.1.0",
+  "description": "Go / 数据库与工程约定、安全合规，以及基于团队文档的本地 AI 代码审查技能。",
+  "author": {
+    "name": "洋葱学园",
+    "email": "lihui@guanghe.tv"
+  },
+  "license": "MIT",
+  "displayName": "后端开发规范"
+}
