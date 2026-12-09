@@ -1,0 +1,11 @@
+{
+  "name": "qa-tools",
+  "displayName": "测试工具",
+  "version": "0.1.0",
+  "description": "测试相关工具：接口、Web、App 自动化，以及 testdata-cli 等共用命令行。",
+  "author": {
+    "name": "洋葱学园"
+  },
+  "rules": "./rules/",
+  "skills": "./skills/"
+}

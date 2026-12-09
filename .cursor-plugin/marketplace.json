@@ -74,6 +74,11 @@
       "name": "ios",
       "source": "native/iOS",
       "description": "洋葱通用iOS开发规范和iOS组件"
+    },
+    {
+      "name": "qa-tools",
+      "source": "qa-tools",
+      "description": "测试工具：接口、Web、App 自动化，以及 testdata-cli 等共用命令行"
     }
   ]
 }
