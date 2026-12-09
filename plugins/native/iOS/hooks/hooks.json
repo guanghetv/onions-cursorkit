@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "./hooks/ycmath-pitfall-session-start.sh"
+      }
+    ],
+    "stop": [
+      {
+        "type": "prompt",
+        "timeout": 45,
+        "loop_limit": 1,
+        "prompt": "你是 YCMath iOS 踩坑库守门员。根据本回合收尾上下文（$ARGUMENTS）做两项检查，仅在需要补做时发出 follow-up：\n\n【检查 1 · 写后检索修复】若本回合写过 YCMath/SwitchUI/业务代码，且出现编译错误、逻辑疑点（高度/路由/plist/横屏滚动等），或交付前未声明踩坑检索结果：\n- 要求 agent 立刻：`python3 ~/.cursor/plugins/local/ycmath-ios/skills/ycmath-ios-dev-assistant/scripts/pitfall-search.py --error \"错误或疑点关键词\"`（可用 --error-file）；\n- `APPLY_PITFALL` → 按 fix_hint 改代码并复检；`NO_MATCH` → 常规修；\n- 交付补写：`踩坑检索：命中 PIT-… / 未命中 / 无问题`。\n\n【检查 2 · 纠错入库】若本回合存在「AI 写错 → 已改对」的可复用经验且尚未入库：\n- 价值：可复用 API/惯例误解、易再犯遗漏、非显而易见业务规则；排除笔误、无关环境（如 ALXPrinter）、与旧条完全重复无新细节；\n- 查重：`python3 ~/.cursor/plugins/local/ycmath-ios/skills/ycmath-ios-dev-assistant/scripts/pitfall-dedup.py --doc <ui|biz> --query \"关键词\"`；\n- ADD/UPDATE 写入 `references/pitfalls/ui-pitfalls.md` 或 `biz-pitfalls.md`（TEMPLATE）；高频可升格 SKILL。\n\n若两项都已妥善处理或本回合无相关改动，不要 follow-up。"
+      }
+    ]
+  }
+}

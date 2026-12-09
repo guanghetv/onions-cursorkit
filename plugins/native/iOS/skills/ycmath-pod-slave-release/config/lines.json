@@ -1,0 +1,42 @@
+{
+  "gitlab_host": "https://gitlab.yc345.tv",
+  "platform_specs_project_id": 1044,
+  "lines": {
+    "middleschool": {
+      "specs_project_id": 175,
+      "host_project_id": 216,
+      "host_podfile_path": "Podfile",
+      "groups": {
+        "business": 89,
+        "libraries": 85,
+        "vendors": 68,
+        "third": 71,
+        "platform": 236
+      },
+      "name_aliases": {
+        "UpdateVersionComponent": "YCVersionCheckComponent",
+        "YCUtils": "YCMathUtils"
+      }
+    },
+    "platform": {
+      "specs_project_id": 1044,
+      "host_project_id": 216,
+      "host_podfile_path": "Podfile",
+      "groups": {
+        "facadePods": 269,
+        "privateLibs": 266,
+        "middlewares": 2902
+      },
+      "name_aliases": {}
+    },
+    "teacher": {
+      "specs_project_id": 175,
+      "host_project_id": 216,
+      "host_podfile_path": "Podfile",
+      "groups": {
+        "business": 135
+      },
+      "name_aliases": {}
+    }
+  }
+}

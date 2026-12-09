@@ -1,0 +1,27 @@
+{
+  "libraries": [
+    {"name": "NetWork", "gitlab_path": "harmony/features/NetWork", "release_mapped": true, "aliases": ["network", "net-work", "网络库"]},
+    {"name": "ohos_ijkplayer", "gitlab_path": "harmony/features/ohos_ijkplayer", "release_mapped": true, "aliases": ["ijkplayer", "ijk", "ohos-ijkplayer"]},
+    {"name": "ycaisdk", "gitlab_path": "harmony/features/ycaisdk", "release_mapped": true, "aliases": ["aisdk", "yc-aisdk", "ai-sdk"]},
+    {"name": "ycauthorize", "gitlab_path": "harmony/sdk/ycauthorize", "release_mapped": true, "aliases": ["authorize", "yc-authorize", "auth"]},
+    {"name": "ycuser", "gitlab_path": "harmony/sdk/ycuser", "release_mapped": true, "aliases": ["user", "yc-user"]},
+    {"name": "ycweb", "gitlab_path": "harmony/sdk/ycweb", "release_mapped": true, "aliases": ["web", "yc-web", "webview"]},
+    {"name": "ycdownload", "gitlab_path": "harmony/features/ycdownload", "release_mapped": true, "aliases": ["download", "yc-download"]},
+    {"name": "ycpopup", "gitlab_path": "harmony/features/ycpopup", "release_mapped": true, "aliases": ["popup", "yc-popup"]},
+    {"name": "ycpreference", "gitlab_path": "harmony/features/ycpreference", "release_mapped": true, "aliases": ["preference", "yc-preference"]},
+    {"name": "ycrouter", "gitlab_path": "harmony/features/ycrouter", "release_mapped": true, "aliases": ["router", "yc-router"]},
+    {"name": "ycrusttools", "gitlab_path": "harmony/features/ycrusttools", "release_mapped": true, "aliases": ["rusttools", "yc-rusttools", "rust-tools"]},
+    {"name": "ycuikit", "gitlab_path": "harmony/features/ycuikit", "release_mapped": true, "aliases": ["uikit", "yc-uikit"]},
+    {"name": "ycutils", "gitlab_path": "harmony/features/ycutils", "release_mapped": true, "aliases": ["utils", "yc-utils"]},
+    {"name": "switchConfig", "gitlab_path": "harmony/features/SwitchConfig", "release_mapped": true, "aliases": ["switchconfig", "switch-config", "SwitchConfig"]},
+    {"name": "ycbridge", "gitlab_path": "harmony/sdk/ycbridge", "release_mapped": false, "aliases": ["bridge", "yc-bridge"]},
+    {"name": "YCCommonUIKits", "gitlab_path": "harmony/sdk/YCCommonUIKits", "release_mapped": true, "aliases": ["commonuikits", "common-ui-kits", "yccommonuikits"]},
+    {"name": "yc-log", "gitlab_path": "harmony/sdk/yc-log", "release_mapped": true, "aliases": ["yclog", "log", "yc_log"]},
+    {"name": "ycpoint", "gitlab_path": "harmony/sdk/ycpoint", "release_mapped": true, "aliases": ["point", "yc-point"]},
+    {"name": "proxyserver", "gitlab_path": "harmony/sdk/ycproxyserver", "release_mapped": true, "aliases": ["ycproxyserver", "proxy-server", "proxy"]},
+    {"name": "ycpreferences", "gitlab_path": "harmony/sdk/ycpreferences", "release_mapped": false, "aliases": ["preferences", "yc-preferences"]},
+    {"name": "ycrustlib", "gitlab_path": "harmony/sdk/ycrustlib", "release_mapped": false, "aliases": ["rustlib", "yc-rustlib", "rust-lib"]},
+    {"name": "yccache", "gitlab_path": "harmony/sdk/yccache", "release_mapped": true, "aliases": []},
+    {"name": "demo", "gitlab_path": "harmony/publish_demo", "release_mapped": true, "aliases": ["publish_demo", "publish-demo"]}
+  ]
+}
