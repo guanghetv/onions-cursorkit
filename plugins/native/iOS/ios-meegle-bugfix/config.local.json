@@ -1,0 +1,9 @@
+{
+  "ios_root": "/Users/yangcong/Desktop/iOS",
+  "yclibrary_root": "/Users/yangcong/Desktop/YCLibrary",
+  "default_project_key": "ycapp",
+  "default_view_id": "UMuTxtRVR",
+  "app_base_branch": "preRelease",
+  "lib_base_branches": ["master", "main"],
+  "feishu_bot_webhook": "https://open.feishu.cn/open-apis/bot/v2/hook/7ac94e7d-5ba3-45bb-ab35-70df5870cef9"
+}

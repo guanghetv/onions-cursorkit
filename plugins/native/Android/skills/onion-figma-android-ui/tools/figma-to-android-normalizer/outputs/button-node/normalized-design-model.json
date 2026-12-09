@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "url": "https://www.figma.com/design/vcvQuwJylhH27Mr3R6VwSs/C%E7%AB%AF%E5%9F%BA%E7%A1%80%E7%BB%84%E4%BB%B64.0.0?node-id=1-1580&m=dev",
+    "fileKey": "vcvQuwJylhH27Mr3R6VwSs",
+    "nodeId": "1:1580",
+    "figmaFileName": "C端基础组件4.0.0",
+    "densityPolicy": "2x",
+    "target": "component",
+    "inputPath": "tools/figma-to-android-normalizer/fixtures/button-node.md"
+  },
+  "nodes": [
+    {
+      "id": "1:1580",
+      "name": "size=huge, type=default, disabled=no, theme=yellow, ShowArrow=no, icon=no",
+      "type": "COMPONENT",
+      "parentId": null,
+      "role": "button",
+      "componentSetName": "圆形按钮",
+      "variant": {
+        "size": "huge",
+        "type": "default",
+        "disabled": "no",
+        "theme": "yellow",
+        "ShowArrow": "no",
+        "icon": "no"
+      },
+      "layout": {
+        "ref": "layout_MP52LT",
+        "mode": "row",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "gap": "10px",
+        "padding": "0px 80px",
+        "width": null,
+        "height": 120,
+        "sizing": {
+          "horizontal": "hug",
+          "vertical": "fixed"
+        },
+        "raw": {
+          "mode": "row",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "gap": "10px",
+          "padding": "0px 80px",
+          "sizing": {
+            "horizontal": "hug",
+            "vertical": "fixed"
+          },
+          "dimensions": {
+            "height": 120
+          }
+        }
+      },
+      "text": {
+        "characters": null,
+        "styleRef": null,
+        "fontFamily": null,
+        "fontStyle": null,
+        "fontWeight": null,
+        "fontSize": null,
+        "lineHeight": null,
+        "letterSpacing": null,
+        "textAlignHorizontal": null,
+        "textAlignVertical": null,
+        "raw": {}
+      },
+      "visual": {
+        "fillsRef": "fill_LF127D",
+        "fills": [
+          "#FFD633"
+        ],
+        "strokesRef": null,
+        "strokes": [],
+        "strokeWeight": null,
+        "borderRadius": "999px",
+        "effects": [],
+        "opacity": null,
+        "raw": {
+          "fills": [
+            "#FFD633"
+          ],
+          "strokeWeight": null,
+          "borderRadius": "999px"
+        }
+      },
+      "resources": [],
+      "interactions": [],
+      "unknownFields": [],
+      "children": [
+        {
+          "id": "1:1581",
+          "name": "文案",
+          "type": "TEXT",
+          "parentId": "1:1580",
+          "role": "text",
+          "componentSetName": "",
+          "variant": {},
+          "layout": {
+            "ref": "layout_NOMTL6",
+            "mode": "none",
+            "justifyContent": null,
+            "alignItems": null,
+            "gap": null,
+            "padding": null,
+            "width": null,
+            "height": null,
+            "sizing": {
+              "horizontal": "hug",
+              "vertical": "hug"
+            },
+            "raw": {
+              "mode": "none",
+              "sizing": {
+                "horizontal": "hug",
+                "vertical": "hug"
+              }
+            }
+          },
+          "text": {
+            "characters": "文案",
+            "styleRef": "style_JW7EOF",
+            "fontFamily": "Alibaba PuHuiTi 2.0",
+            "fontStyle": "95 ExtraBold",
+            "fontWeight": 800,
+            "fontSize": 44,
+            "lineHeight": null,
+            "letterSpacing": null,
+            "textAlignHorizontal": "LEFT",
+            "textAlignVertical": "TOP",
+            "raw": {
+              "fontFamily": "Alibaba PuHuiTi 2.0",
+              "fontStyle": "95 ExtraBold",
+              "fontWeight": 800,
+              "fontSize": 44,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP"
+            }
+          },
+          "visual": {
+            "fillsRef": "fill_CAVI0D",
+            "fills": [
+              "#2E2E3A"
+            ],
+            "strokesRef": null,
+            "strokes": [],
+            "strokeWeight": null,
+            "borderRadius": null,
+            "effects": [],
+            "opacity": null,
+            "raw": {
+              "fills": [
+                "#2E2E3A"
+              ],
+              "strokeWeight": null,
+              "borderRadius": null
+            }
+          },
+          "resources": [],
+          "interactions": [],
+          "unknownFields": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "nodeCount": 2,
+    "rootNodeCount": 1,
+    "componentCount": 1,
+    "componentSetCount": 1,
+    "styleCount": 5,
+    "fieldRefs": [
+      {
+        "nodeId": "1:1580",
+        "field": "layout",
+        "ref": "layout_MP52LT",
+        "status": "resolved"
+      },
+      {
+        "nodeId": "1:1580",
+        "field": "fills",
+        "ref": "fill_LF127D",
+        "status": "resolved"
+      },
+      {
+        "nodeId": "1:1581",
+        "field": "layout",
+        "ref": "layout_NOMTL6",
+        "status": "resolved"
+      },
+      {
+        "nodeId": "1:1581",
+        "field": "textStyle",
+        "ref": "style_JW7EOF",
+        "status": "resolved"
+      },
+      {
+        "nodeId": "1:1581",
+        "field": "fills",
+        "ref": "fill_CAVI0D",
+        "status": "resolved"
+      }
+    ],
+    "unknownFields": []
+  }
+}

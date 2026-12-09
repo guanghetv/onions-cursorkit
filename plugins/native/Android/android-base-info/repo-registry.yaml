@@ -1,0 +1,380 @@
+# 洋葱学园 · Android 缺陷自动修 · 仓库路由表
+# 目录：nativeskills/Android/android-base-info/repo-registry.yaml
+#
+# git 统一为 SSH：https://gitlab.yc345.tv/android/sdk/<name>
+#            → git@gitlab.yc345.tv:android/sdk/<name>.git
+# name 与路径最后一段一致（含大小写），评论补分支时使用：`<name>: <branch>`
+
+version: 1
+app_name: 洋葱学园
+platform: Android
+default_write_policy: main_plus_matched_components
+
+# 路由补充说明（给 Agent）
+# - keywords 命中只是候选；最终以堆栈、包名、模块归属判断为准（尤其 om_util / ycutils / ycsystemutil）。
+# - login = 登录业务功能；yconelogin = 一键登录 SDK 封装层。
+# - srv-web = 新版 web 业务模块；ycwebview = 浏览器/WebView/JSBridge 容器。
+# - ycdiagnosis = App 质量/状态诊断，非学情诊断。
+# - Git 路径大小写与 GitLab 一致（YC-PLAYER、YCDownLoad）。
+
+
+repos:
+  # ---------- 主仓 ----------
+  - name: YCMath345-Android
+    role: main
+    enabled: true
+    git: git@gitlab.yc345.tv:android/YCMath345-Android.git
+    match:
+      always: true
+    notes: 主工程 / App 壳
+
+  # ---------- 组件库（sdk）----------
+  - name: login
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/login.git
+    match:
+      keywords:
+        - 登录
+        - 注册
+        - 登录注册
+        - 一键登录
+        - 三方登录
+        - 第三方登录
+        - 微信登录
+        - QQ登录
+        - 手机号登录
+        - 验证码登录
+        - sdk/login
+    notes: >
+      登录业务功能所在库（登录注册、一键登录功能、三方登录等）。
+      一键登录的 SDK 封装在 yconelogin；功能问题优先 login，封装/SDK 适配问题才 yconelogin。
+
+
+  - name: ompermission
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ompermission.git
+    match:
+      keywords:
+        - ompermission
+        - 权限库
+        - 权限申请
+        - 权限弹窗
+        - 动态权限
+        - Permission
+    notes: 洋葱封装的权限库
+
+  - name: omscaffold
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/omscaffold.git
+    match:
+      keywords:
+        - omscaffold
+        - 页面基建
+        - BaseActivity
+        - BaseFragment
+        - base类
+    notes: 页面基建 / base 类封装
+
+  - name: om_util
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/om_util.git
+    match:
+      keywords:
+        - om_util
+        - om-util
+        - com.yangcong345.om_util
+    notes: >
+      业务工具库。缺陷文案通常不点名仓名；路由需 Agent 结合堆栈/包名/调用链判断，勿仅凭「工具」二字命中。
+    routing_hint: agent_judgment_required
+
+
+  - name: om-view
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/om-view.git
+    match:
+      keywords:
+        - om-view
+        - omview
+        - 业务view
+        - 业务 View
+    notes: 业务 View 沉淀。与 ycutilview 边界待确认
+
+  - name: socialize
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/socialize.git
+    match:
+      keywords:
+        - socialize
+        - 三方分享
+        - 第三方分享
+        - 微信分享
+        - QQ分享
+        - 分享面板
+    notes: 三方分享封装。与 srv-oauth（平台接口层）不同
+
+  - name: srv-oauth
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/srv-oauth.git
+    match:
+      keywords:
+        - srv-oauth
+        - srvoauth
+        - 微信SDK封装
+        - QQ SDK封装
+        - 第三方平台接口
+        - oauth封装
+    notes: 对微信/QQ 等第三方平台做接口封装（偏 SDK 适配层）
+
+  - name: srv-web
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/srv-web.git
+    match:
+      keywords:
+        - srv-web
+        - srvweb
+        - 新版web模块
+        - 新版 Web 模块
+    notes: 承接新版 web 模块。与 ycwebview（浏览器内核/容器）边界待确认
+
+  - name: sup-dialog
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/sup-dialog.git
+    match:
+      keywords:
+        - sup-dialog
+        - supdialog
+        - 弹窗库
+        - Dialog封装
+    notes: 弹窗库
+
+  - name: supuser
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/supuser.git
+    match:
+      keywords:
+        - supuser
+        - 用户信息模块
+        - 用户资料
+        - UserInfo
+    notes: 用户信息模块
+
+  - name: uipreexam
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/uipreexam.git
+    match:
+      keywords:
+        - uipreexam
+        - 备考
+        - 备考模块
+        - preexam
+    notes: 备考模块
+
+  - name: ycdiagnosis
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycdiagnosis.git
+    match:
+      keywords:
+        - ycdiagnosis
+        - App诊断
+        - APP诊断
+        - App状态诊断
+        - 应用质量诊断
+        - 质量统计诊断
+        - 诊断SDK
+    notes: >
+      App 状态/质量诊断与统计（应用质量），不是学情/学科诊断。
+
+
+  - name: YCDownLoad
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/YCDownLoad.git
+    match:
+      keywords:
+        - YCDownLoad
+        - YCDownload
+        - 视频下载
+        - 下载库
+        - 缓存下载
+    notes: 下载库，视频下载相关。Git 路径大小写按 YCDownLoad
+
+  - name: yconelogin
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/yconelogin.git
+    match:
+      keywords:
+        - yconelogin
+        - 一键登录封装
+        - 一键登录SDK
+        - 一键登录 sdk
+        - 闪验
+        - 号码认证SDK
+    notes: >
+      一键登录的封装库（对一键登录 SDK 的封装）。
+      产品侧「一键登录功能」在 login；仅当问题在封装层/SDK 对接时路由到本仓。
+
+
+  - name: YC-PLAYER
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/YC-PLAYER.git
+    match:
+      keywords:
+        - YC-PLAYER
+        - YCPlayer
+        - 洋葱视频播放器
+        - 视频播放器
+        - 播放器控件
+        - 横竖屏播放
+    notes: 洋葱视频播放器。Git 路径大小写按 YC-PLAYER
+
+  - name: ycpoints
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycpoints.git
+    match:
+      keywords:
+        - ycpoints
+        - 埋点
+        - 埋点库
+        - 数据上报
+        - track事件
+    notes: 埋点库
+
+  - name: ycpreferences
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycpreferences.git
+    match:
+      keywords:
+        - ycpreferences
+        - 偏好库
+        - SharedPreferences封装
+        - MMKV封装
+    notes: 偏好库
+
+  - name: ycswitchcontroller
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycswitchcontroller.git
+    match:
+      keywords:
+        - ycswitchcontroller
+        - 开关库
+        - 远程开关
+        - 配置开关
+        - feature toggle
+    notes: 开关库
+
+  - name: ycsystemutil
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycsystemutil.git
+    match:
+      keywords:
+        - ycsystemutil
+        - com.yangcong345.ycsystemutil
+    notes: >
+      系统工具库。缺陷只描述问题；需 Agent 结合堆栈/包名判断。
+    routing_hint: agent_judgment_required
+
+
+  - name: yctoast
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/yctoast.git
+    match:
+      keywords:
+        - yctoast
+        - Toast库
+        - toast封装
+    notes: toast 库
+
+  - name: ycuipay
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycuipay.git
+    match:
+      keywords:
+        - ycuipay
+        - 支付
+        - 支付相关
+        - 微信支付
+        - 支付宝支付
+        - IAP
+    notes: 支付相关
+
+  - name: ycupdateapk
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycupdateapk.git
+    match:
+      keywords:
+        - ycupdateapk
+        - APK更新
+        - apk更新
+        - 版本更新
+        - 应用内升级
+        - 强制更新
+    notes: APK 更新
+
+  - name: ycutils
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycutils.git
+    match:
+      keywords:
+        - ycutils
+        - com.yangcong345.ycutils
+    notes: >
+      基础工具库。缺陷只描述问题；需 Agent 结合堆栈/包名判断，勿用泛词「工具库」自动命中。
+    routing_hint: agent_judgment_required
+
+
+  - name: ycwebview
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycwebview.git
+    match:
+      keywords:
+        - ycwebview
+        - WebView
+        - 浏览器
+        - JSBridge
+        - H5容器
+        - ycwebpage
+    notes: 浏览器。与 srv-web 边界待确认
+
+  - name: ycutilview
+    role: component
+    enabled: true
+    git: git@gitlab.yc345.tv:android/sdk/ycutilview.git
+    match:
+      keywords:
+        - ycutilview
+        - view工具库
+        - View工具
+    notes: view 工具库。与 om-view 边界待确认
+
+routing:
+  on_no_component_hit:
+    involve:
+      - YCMath345-Android
+  on_component_hit:
+    involve:
+      - YCMath345-Android
+      # + 所有 match 命中且 enabled 的 component
+  allow_drop_main: true
