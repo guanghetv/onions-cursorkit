@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """GitLab API v4 薄封装（urllib + 标准库）。
 
-Token 优先级：环境变量 → config/gitlab.json。
+Token 优先级：环境变量 → skill config/gitlab.json（gitignore）
+→ ~/.config/ycmath-native/ycmath-pod-slave-release/gitlab.json。
 """
 
 from __future__ import annotations
@@ -18,19 +19,32 @@ from line_config import load_lines_config
 
 DEFAULT_HOST = "https://gitlab.yc345.tv"
 DEFAULT_TIMEOUT_SECONDS = 30
+SKILL_NAME = "ycmath-pod-slave-release"
 
 
 def default_gitlab_config_path() -> Path:
     return Path(__file__).resolve().parent.parent / "config" / "gitlab.json"
 
 
+def injected_gitlab_config_path() -> Path:
+    """仓库外注入路径，避免 token 进 git。"""
+    return Path.home() / ".config" / "ycmath-native" / SKILL_NAME / "gitlab.json"
+
+
 def load_gitlab_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
-    path = config_path if config_path is not None else default_gitlab_config_path()
-    if not path.is_file():
-        return {}
-    with path.open(encoding="utf-8") as f:
-        data = json.load(f)
-    return data if isinstance(data, dict) else {}
+    """读 token/host；显式路径优先，否则 skill 本地再注入目录。"""
+    if config_path is not None:
+        candidates = [config_path]
+    else:
+        candidates = [default_gitlab_config_path(), injected_gitlab_config_path()]
+    for path in candidates:
+        if not path.is_file():
+            continue
+        with path.open(encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    return {}
 
 
 class GitLabError(Exception):
@@ -50,7 +64,7 @@ class GitLabClient:
 
     @classmethod
     def from_env(cls, host: Optional[str] = None) -> "GitLabClient":
-        """创建客户端。token：环境变量优先，否则读 config/gitlab.json。"""
+        """创建客户端。token：环境变量优先，否则读本机注入的 gitlab.json。"""
         file_cfg = load_gitlab_config()
         token = (
             os.environ.get("GITLAB_PRIVATE_TOKEN")
@@ -61,7 +75,9 @@ class GitLabClient:
         if not token:
             raise GitLabError(
                 0,
-                "缺少 GitLab token：请在 config/gitlab.json 填写 token，"
+                "缺少 GitLab token：复制 config/gitlab.example.json 为 "
+                "config/gitlab.json 或 ~/.config/ycmath-native/"
+                "ycmath-pod-slave-release/gitlab.json 并填写 token，"
                 "或设置环境变量 GITLAB_PRIVATE_TOKEN / YC_GITLAB_TOKEN",
             )
         if host is None:

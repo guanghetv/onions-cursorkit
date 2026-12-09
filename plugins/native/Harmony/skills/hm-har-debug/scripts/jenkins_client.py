@@ -4,7 +4,8 @@
 部分 Jenkins 对未带 Authorization 的请求返回 403 而非 401，因此每个请求都带 Basic。
 cookie jar 用于 crumb 与后续 POST 共用同一会话。
 
-鉴权优先级：环境变量 > 本 skill 的 config/jenkins.json。
+鉴权优先级：环境变量 > skill config/jenkins.json（gitignore）
+> ~/.config/ycmath-native/<skill>/jenkins.json。Token 禁止入库。
 默认 job 仍可读 har-release；har_debug.py 会把 self.job 切到 har-debug。
 """
 
@@ -25,17 +26,29 @@ class JenkinsError(Exception):
     """Jenkins HTTP、鉴权或 crumb 失败。不要把 token 打进日志。"""
 
 
+def _read_json(path: Path) -> Dict[str, Any]:
+    """读 JSON 对象；文件不存在或非对象时返回空 dict。"""
+    if not path.is_file():
+        return {}
+    loaded = json.loads(path.read_text(encoding="utf-8"))
+    return loaded if isinstance(loaded, dict) else {}
+
+
 def load_jenkins_config(config_path: Optional[Path] = None) -> Dict[str, str]:
     """读取 Jenkins 地址、任务名、账号。
 
-    路径默认是本脚本上两级的 config/jenkins.json（即 skill 根目录），
-    不要写死开发者本机绝对路径。
+    鉴权优先级：环境变量 > 显式路径 / skill 内 config/jenkins.json（gitignore）
+    > ~/.config/ycmath-native/<skill>/jenkins.json。Token 禁止入库。
     """
     skill_root = Path(__file__).resolve().parent.parent
-    path = config_path or skill_root / "config" / "jenkins.json"
-    data: Dict[str, Any] = {}
-    if path.is_file():
-        data = json.loads(path.read_text(encoding="utf-8"))
+    injected = (
+        Path.home() / ".config" / "ycmath-native" / skill_root.name / "jenkins.json"
+    )
+    if config_path is not None:
+        data = _read_json(config_path)
+    else:
+        local = skill_root / "config" / "jenkins.json"
+        data = _read_json(local) or _read_json(injected)
     base_url = (
         os.environ.get("JENKINS_OH_URL")
         or data.get("base_url")
@@ -73,8 +86,9 @@ class JenkinsClient:
         """无 user/token 时提前失败，避免打出含糊的 403。"""
         if not self.user or not self.api_token:
             raise JenkinsError(
-                "缺少 Jenkins 鉴权：填写 config/jenkins.json 的 user/api_token，"
-                "或设置 JENKINS_OH_USER / JENKINS_OH_TOKEN"
+                "缺少 Jenkins 鉴权：复制 config/jenkins.example.json 为 "
+                "config/jenkins.json 或 ~/.config/ycmath-native/<skill>/jenkins.json "
+                "并填写 user/api_token，或设置 JENKINS_OH_USER / JENKINS_OH_TOKEN"
             )
 
     def job_url(self) -> str:

@@ -1,7 +1,41 @@
 #!/usr/bin/env bash
+# 飞书通知：Webhook 必须本机注入，禁止在仓库写死默认地址。
 set -euo pipefail
 
-DEFAULT_WEBHOOK="https://open.feishu.cn/open-apis/bot/v2/hook/40273d0b-e8eb-4b3b-86e3-62283dd544ff"
+# 与其它鸿蒙 skill 一致：仓库外 env；也可用 FEISHU_PERF_MEMORY_SCAN_WEBHOOK / 自定义路径。
+load_injected_config() {
+  local config_file="${PERF_MEMORY_SCAN_CONFIG:-${HOME}/.config/ycmath-harmony/perf-memory-scan.env}"
+  [[ -f "${config_file}" ]] || return 0
+  local mode
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    mode="$(stat -f '%Lp' "${config_file}")"
+  else
+    mode="$(stat -c '%a' "${config_file}")"
+  fi
+  if (( (8#${mode} & 8#077) != 0 )); then
+    echo "ERROR: credential file must not be accessible by group/others: ${config_file} (mode ${mode})" >&2
+    return 1
+  fi
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "${line}" || "${line}" == \#* || "${line}" != *=* ]] && continue
+    local key="${line%%=*}"
+    local value="${line#*=}"
+    key="${key%"${key##*[![:space:]]}"}"
+    value="${value#"${value%%[![:space:]]*}"}"
+    value="${value%"${value##*[![:space:]]}"}"
+    [[ "${key}" == "FEISHU_PERF_MEMORY_SCAN_WEBHOOK" ]] || continue
+    if [[ ${#value} -ge 2 ]]; then
+      local first="${value:0:1}"
+      local last="${value: -1}"
+      if [[ "${first}" == "'" && "${last}" == "'" ]] || [[ "${first}" == '"' && "${last}" == '"' ]]; then
+        value="${value:1:${#value}-2}"
+      fi
+    fi
+    export "${key}=${value}"
+  done < "${config_file}"
+}
 
 usage() {
   cat <<'EOF'
@@ -10,6 +44,8 @@ Usage:
   feishu_notify.sh --file "<path>"
   feishu_notify.sh --summary-file "<json>"
   feishu_notify.sh --blocked --stage "<stage>" --reason "<reason>"
+
+Webhook: FEISHU_PERF_MEMORY_SCAN_WEBHOOK，或 ~/.config/ycmath-harmony/perf-memory-scan.env
 EOF
 }
 
@@ -23,7 +59,8 @@ json_escape() {
   printf '%s' "$s"
 }
 
-webhook_url="${FEISHU_PERF_MEMORY_SCAN_WEBHOOK:-${DEFAULT_WEBHOOK}}"
+load_injected_config
+webhook_url="${FEISHU_PERF_MEMORY_SCAN_WEBHOOK:-}"
 mode=""
 text=""
 stage=""
@@ -43,6 +80,11 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown arg: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
+
+if [[ -z "${webhook_url}" ]]; then
+  echo "ERROR: configure FEISHU_PERF_MEMORY_SCAN_WEBHOOK or ~/.config/ycmath-harmony/perf-memory-scan.env" >&2
+  exit 2
+fi
 
 if [[ "${mode}" == "file" ]]; then
   if [[ -z "${file}" || ! -f "${file}" ]]; then
