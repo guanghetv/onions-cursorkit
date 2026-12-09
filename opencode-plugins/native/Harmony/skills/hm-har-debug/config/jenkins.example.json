@@ -1,0 +1,7 @@
+{
+  "base_url": "https://jenkins-oh.yc345.tv",
+  "job": "har-release",
+  "debug_job": "har-debug",
+  "user": "",
+  "api_token": ""
+}

@@ -1,0 +1,35 @@
+//
+//  RBusiness_FeatureDemo.m.snippet
+//  样板间：新增 H5 增强时「粘贴进」既有 RBusiness_*.m 的方法片段
+//  （不要新建第 6 个 RBusiness 类，除非团队明确要求）
+//
+
+#import "RBusiness_System.h" // TODO: 换成实际目标头文件 / 实现文件所属类
+
+@implementation RBusiness_System // TODO: 与落点类一致，如 RBusiness_AppService
+
+/// H5 增强方法名须与 YCNewBridgeMap.json 的 key、selector 冒号前一致
++ (void)featureDemoBridgeMethod:(id)data
+                        success:(SuccessBlock)success
+                        failure:(FailureBlock)failure {
+    // 参数校验：按邻近方法约定（字典 / 可空）
+    if (data && ![data isKindOfClass:[NSDictionary class]]) {
+        failure(@"参数类型错误");
+        return;
+    }
+
+    NSDictionary *params = [data isKindOfClass:[NSDictionary class]] ? (NSDictionary *)data : @{};
+
+    // TODO: 业务逻辑（权限查询 / 跳转 / 读本地等）
+    // 若涉及 UI，切主线程，写法对齐同文件现有增强
+
+    success(@{
+        @"state": @"ok",
+        // TODO: 返回给 H5 的字段
+    });
+
+    // 失败示例：
+    // failure(@"失败原因");
+}
+
+@end

@@ -11,6 +11,7 @@ from packaging.core import (
     AGENT_ROOTS,
     command_stem,
     markdown_command_to_toml,
+    package_identity,
     plugin_source_dir,
     write_json,
 )
@@ -57,12 +58,13 @@ class GeminiAdapter(BaseAdapter):
                 (dest / f"{command_stem(path)}.toml").write_text(toml, encoding="utf-8")
 
         manifest = self._cursor_meta(name)
+        identity = package_identity(name)
         extension: dict = {
-            "name": name,
+            "name": identity,
             "version": manifest.get("version", "0.0.0"),
             "description": manifest.get("description")
             or manifest.get("displayName")
-            or name,
+            or identity,
         }
         source = plugin_source_dir(name)
         mcp_src = source / "mcp.json"
@@ -99,8 +101,9 @@ class GeminiAdapter(BaseAdapter):
             extension = json.loads(ext_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             return [f"{ext_path}: invalid JSON ({exc})"]
-        if extension.get("name") != name:
-            errors.append(f"{ext_path}: name must match plugin directory ({name})")
+        expected_name = package_identity(name)
+        if extension.get("name") != expected_name:
+            errors.append(f"{ext_path}: name must be {expected_name}")
         skills = target / "skills"
         if skills.is_dir() and not any(skills.rglob("SKILL.md")):
             errors.append(f"{skills}: no SKILL.md found")

@@ -1,0 +1,9 @@
+{
+  "ios_root": "~/Desktop/iOS",
+  "yclibrary_root": "~/Desktop/YCLibrary",
+  "default_project_key": "ycapp",
+  "default_view_id": "UMuTxtRVR",
+  "app_base_branch": "preRelease",
+  "lib_base_branches": ["master", "main"],
+  "feishu_bot_webhook": ""
+}

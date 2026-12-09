@@ -1,0 +1,29 @@
+{
+  "skill_name": "ios-meegle-bugfix",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "用 ios-meegle-bugfix 处理 https://project.feishu.cn/ycapp/issueView/UMuTxtRVR ，批量修复标题含【I】且待修复的缺陷（只做到列出清单、选仓库和拟定分支名，先不要真的改代码/push）。",
+      "expected_output": "完成 Meegle 登录校验与 view get；列出所有【I】待修复项；对每条给出 App_name→主工程映射、建议仓库（主工程或 YCLibrary）、基线 preRelease/master、分支名 fix/<迭代>/<短描述>。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "修复 Meegle 缺陷 7069076048（【I】帮助中心文案）。按 skill：基于 preRelease 建分支，改 YCMath-iOS 相关文案，commit + push + 对 preRelease 开 MR。",
+      "expected_output": "从 preRelease 拉出 fix/7.113.0/... 分支；最小改动修复文案；conventional commit 含 Meegle id；push 成功；创建 target=preRelease 的 GitLab MR 并给出 URL。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "有一条【I】缺陷 App_name=教师版，且根因在 YCPlatformNetwork。说明应在哪个目录改、子库基线与 MR target 是什么。",
+      "expected_output": "主工程目录 $IOS_ROOT/onionTeacher-iOS；子库 $YCLIBRARY_ROOT/YCPlatformNetwork；基线 master（或 main）；分支 fix/<迭代>/<desc>；MR target 与基线一致。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "本机没有 YCMath-iOS 和 YCPlatformBrowser，按 ios-meegle-bugfix 应该从哪里 clone、落到哪个目录？",
+      "expected_output": "从 gitlab.yc345.tv 的 ios 组克隆：ios/apps/YCMath-iOS → $IOS_ROOT/YCMath-iOS；YCPlatformBrowser 查 clone-urls.tsv 得到 facadepods 路径 → $YCLIBRARY_ROOT/YCPlatformBrowser。可参考 teacher/iOS 组仅当仓库属于教师侧时。",
+      "files": []
+    }
+  ]
+}

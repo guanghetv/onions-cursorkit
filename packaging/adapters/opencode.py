@@ -9,6 +9,7 @@ from pathlib import Path
 from packaging.adapters.base import BaseAdapter
 from packaging.core import (
     AGENT_ROOTS,
+    package_identity,
     plugin_source_dir,
     write_json,
 )
@@ -53,12 +54,13 @@ class OpenCodeAdapter(BaseAdapter):
             shutil.copy2(source / "mcp.json", target / "mcp.json")
 
         manifest = self._cursor_meta(name)
+        identity = package_identity(name)
         meta = {
-            "name": name,
+            "name": identity,
             "version": manifest.get("version", "0.0.0"),
             "description": manifest.get("description")
             or manifest.get("displayName")
-            or name,
+            or identity,
         }
         write_json(target / "opencode.plugin.json", meta)
 

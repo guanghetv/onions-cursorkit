@@ -1,0 +1,22 @@
+{
+  "name": "@onions/ios",
+  "version": "1.0.0",
+  "description": "洋葱数学 iOS 开发、发版与维护工作流",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "ios"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ],
+    "extensions": [
+      "./extensions/onion-rules.js"
+    ]
+  }
+}

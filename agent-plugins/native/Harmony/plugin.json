@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "harmony",
+  "version": "1.0.0",
+  "description": "洋葱数学 HarmonyOS 开发、HAR 发版与缺陷修复工作流",
+  "license": "MIT",
+  "author": {
+    "name": "洋葱学园"
+  }
+}

@@ -83,6 +83,19 @@ def read_cursor_manifest(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def package_identity(name: str) -> str:
+    """Stable package id for agent manifests (Cursor plugin.json name).
+
+    Marketplace ``source`` may be nested (e.g. ``native/Android``); agent
+    package names still need a portable slug without path separators.
+    """
+    meta = read_cursor_manifest(name)
+    identity = meta.get("name")
+    if isinstance(identity, str) and identity.strip():
+        return identity.strip()
+    return Path(name).name
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -218,7 +231,12 @@ def copy_tree(source: Path, destination: Path) -> None:
         destination,
         dirs_exist_ok=True,
         ignore=shutil.ignore_patterns(
-            "__pycache__", "*.pyc", "*.pyo", ".DS_Store", "dist"
+            "__pycache__",
+            "*.pyc",
+            "*.pyo",
+            ".DS_Store",
+            "dist",
+            "node_modules",
         ),
     )
 

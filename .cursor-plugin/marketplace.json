@@ -66,13 +66,8 @@
       "description": "洋葱通用Android开发规范和Android组件"
     },
     {
-      "name": "android",
-      "source": "native/Android",
-      "description": "洋葱通用Android开发规范和Android组件"
-    },
-    {
-      "name": "harmonyos",
-      "source": "native/HarmonyOS",
+      "name": "harmony",
+      "source": "native/Harmony",
       "description": "洋葱通用HarmonyOS开发规范和HarmonyOS组件"
     },
     {

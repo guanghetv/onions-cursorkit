@@ -1,0 +1,17 @@
+{
+  "name": "button-node",
+  "model": "../../../figma-to-android-normalizer/outputs/button-node/normalized-design-model.json",
+  "tokens": "../../../../tokens/tokens.json",
+  "outputName": "ButtonNodeGenerated",
+  "expect": {
+    "rootNodeCount": 1,
+    "minNodeCount": 2,
+    "xmlFiles": [
+      "res/layout/button_node_generated.xml",
+      "ButtonNodeGeneratedApplyTokens.kt"
+    ],
+    "composeFiles": [
+      "ButtonNodeGenerated.kt"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@onions/android",
+  "version": "1.0.0",
+  "description": "洋葱数学 Android 开发、HAR 发版与缺陷修复工作流",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "android"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "extensions": [
+      "./extensions/onion-rules.js"
+    ]
+  }
+}

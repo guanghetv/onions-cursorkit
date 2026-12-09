@@ -10,6 +10,7 @@ from packaging.adapters.base import BaseAdapter
 from packaging.core import (
     AGENT_ROOTS,
     command_stem,
+    package_identity,
     parse_frontmatter,
     plugin_source_dir,
     write_json,
@@ -58,13 +59,14 @@ class PiAdapter(BaseAdapter):
                 (prompts / f"{command_stem(path)}.md").write_text(content, encoding="utf-8")
 
         manifest = self._cursor_meta(name)
+        identity = package_identity(name)
         package = {
-            "name": f"@onions/{name}",
+            "name": f"@onions/{identity}",
             "version": manifest.get("version", "0.0.0"),
             "description": manifest.get("description")
             or manifest.get("displayName")
-            or name,
-            "keywords": ["pi-package", "onions-plugins", name],
+            or identity,
+            "keywords": ["pi-package", "onions-plugins", identity],
             "license": manifest.get("license") or "MIT",
             "pi": {},
         }

@@ -1,0 +1,2 @@
+# 本机 Token，禁止入库；从 gitlab.example.json 复制后填写
+config/gitlab.json

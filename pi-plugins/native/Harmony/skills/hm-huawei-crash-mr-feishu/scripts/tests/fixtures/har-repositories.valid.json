@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "repositories": [
+    {
+      "key": "sample-har",
+      "packages": ["@yangcong/sample"],
+      "stackPatterns": ["oh_modules/@yangcong/sample"],
+      "gitUrl": "git@gitlab.example.com:harmony/sample.git",
+      "projectPath": "harmony/sample",
+      "localRepoPath": "../sample",
+      "targetBranch": "develop",
+      "modulePath": ".",
+      "packageFile": "oh-package.json5",
+      "readmeFile": "README.md",
+      "changelogFile": "CHANGELOG.md",
+      "buildCommand": "hvigorw assembleHar",
+      "artifactPath": "build/sample.har"
+    }
+  ]
+}

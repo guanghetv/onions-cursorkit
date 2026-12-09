@@ -1,0 +1,29 @@
+{
+  "gitlabHost": "gitlab.yc345.tv",
+  "gitlabScheme": "https",
+  "app": {
+    "key": "app",
+    "targetBranch": "develop"
+  },
+  "skipKeys": ["demo"],
+  "sdks": [
+    { "key": "NetWork", "projectPath": "harmony/features/NetWork" },
+    { "key": "ohos_ijkplayer", "projectPath": "harmony/features/ohos_ijkplayer" },
+    { "key": "ycaisdk", "projectPath": "harmony/features/ycaisdk" },
+    { "key": "ycauthorize", "projectPath": "harmony/sdk/ycauthorize" },
+    { "key": "ycuser", "projectPath": "harmony/sdk/ycuser" },
+    { "key": "ycweb", "projectPath": "harmony/sdk/ycweb" },
+    { "key": "ycdownload", "projectPath": "harmony/features/ycdownload" },
+    { "key": "ycpopup", "projectPath": "harmony/features/ycpopup" },
+    { "key": "ycpreference", "projectPath": "harmony/features/ycpreference" },
+    { "key": "ycrouter", "projectPath": "harmony/features/ycrouter" },
+    { "key": "ycrusttools", "projectPath": "harmony/features/ycrusttools" },
+    { "key": "ycuikit", "projectPath": "harmony/features/ycuikit" },
+    { "key": "ycutils", "projectPath": "harmony/features/ycutils" },
+    { "key": "YCCommonUIKits", "projectPath": "harmony/sdk/YCCommonUIKits" },
+    { "key": "yc-log", "projectPath": "harmony/sdk/yc-log" },
+    { "key": "ycpoint", "projectPath": "harmony/sdk/ycpoint" },
+    { "key": "switchConfig", "projectPath": "harmony/features/SwitchConfig" },
+    { "key": "yccache", "projectPath": "harmony/sdk/yccache" }
+  ]
+}

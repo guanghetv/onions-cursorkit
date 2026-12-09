@@ -25,6 +25,7 @@ from packaging.core import (
     AGENT_ROOTS,
     SKILL_NAME_RE,
     iter_files,
+    package_identity,
     parse_frontmatter,
     plugin_source_dir,
     write_json,
@@ -95,13 +96,14 @@ class AgentPluginsAdapter(BaseAdapter):
             errors.append(f"{manifest_path}: unknown fields: {', '.join(unknown)}")
         if manifest.get("$schema") != PLUGIN_SCHEMA:
             errors.append(f"{manifest_path}: $schema must be {PLUGIN_SCHEMA}")
+        expected_name = package_identity(name)
         plugin_name = manifest.get("name")
         if not isinstance(plugin_name, str) or not PLUGIN_NAME_RE.fullmatch(plugin_name):
             errors.append(f"{manifest_path}: invalid name {plugin_name!r}")
         elif len(plugin_name) > 64:
             errors.append(f"{manifest_path}: name longer than 64 characters")
-        elif plugin_name != name:
-            errors.append(f"{manifest_path}: name must be {name}")
+        elif plugin_name != expected_name:
+            errors.append(f"{manifest_path}: name must be {expected_name}")
         author = manifest.get("author")
         if author is not None:
             if not isinstance(author, dict) or set(author) - AUTHOR_KEYS:
@@ -138,13 +140,14 @@ class AgentPluginsAdapter(BaseAdapter):
 
     def _write_manifest(self, name: str, target: Path) -> None:
         manifest = self._cursor_meta(name)
+        identity = package_identity(name)
         plugin_json: dict = {
             "$schema": PLUGIN_SCHEMA,
-            "name": name,
+            "name": identity,
             "version": str(manifest.get("version") or "0.0.0"),
             "description": manifest.get("description")
             or manifest.get("displayName")
-            or name,
+            or identity,
             "license": manifest.get("license") or "MIT",
             "author": self._author(manifest),
         }

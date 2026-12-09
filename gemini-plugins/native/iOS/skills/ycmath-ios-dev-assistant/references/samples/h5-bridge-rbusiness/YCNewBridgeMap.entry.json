@@ -1,0 +1,4 @@
+{
+  "_comment": "样板：把下一行合并进 YCNewBridgeMap.json（去掉 _comment；注意逗号）。业务增强 value 必须是完整类名 RBusiness_*",
+  "featureDemoBridgeMethod": "RBusiness_System"
+}

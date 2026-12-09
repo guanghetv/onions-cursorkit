@@ -1,0 +1,19 @@
+{
+  "name": "@onions/harmony",
+  "version": "1.0.0",
+  "description": "洋葱数学 HarmonyOS 开发、HAR 发版与缺陷修复工作流",
+  "keywords": [
+    "pi-package",
+    "onions-plugins",
+    "harmony"
+  ],
+  "license": "MIT",
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}
