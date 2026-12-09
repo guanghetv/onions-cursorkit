@@ -80,12 +80,14 @@ Harmony/
 - 主工程根目录默认取当前工作区的 `git rev-parse --show-toplevel`
 - 也可显式指定：`export AGC_REPO_ROOT=/path/to/YCMathHarmony`（或 `YCMATH_HARMONY_ROOT`）
 
-凭证与本机配置（Webhook、AGC、GitLab Token 等）仍放在用户目录，例如：
+凭证与本机配置（Webhook、AGC、GitLab Token、Jenkins Token 等）放在用户目录或本机 gitignore 文件，禁止入库。例如：
 
 - `~/.config/ycmath-harmony/huawei-crash.env`
 - `~/.config/ycmath-harmony/iteration-bug-fix.env`
+- `~/.config/ycmath-harmony/perf-memory-scan.env`
+- `~/.config/ycmath-native/hm-har-debug/`、`hm-har-release/`（`jenkins.json` / `gitlab.json`）
 
-细节见各 Skill 内的 `使用说明.md` / `reference.md`。
+细节见各 Skill 内的 `使用说明.md` / `reference.md` / `*.example.json`。
 
 ## 怎么用
 

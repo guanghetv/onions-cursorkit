@@ -27,7 +27,7 @@ description: >-
 | 默认分支 | `Releaseing` |
 | 停点 | 材料准备完即停。只有用户说「并审核」或「提交审核」才提交审核 |
 
-把整个 skill 目录拷到同事的 `~/.cursor/skills/onion-appstore-submit` 就能用。私钥、Issuer ID、Key ID、Jenkins 账号都在这个目录里：`config.env` 和 `AuthKey_Y7UT4R9978.p8`。禁止打印 `config.env` 和私钥内容。共享密钥不是 API 密钥，不要拿去登录。同事必须在内网，才能访问 Jenkins。
+Skill 目录可共享；**凭据必须本机注入，禁止入库**。复制 `config.example.env` 到 `~/.config/ycmath-ios/appstore-submit.env`（推荐，权限 `600`），或 skill 目录 `config.env`（已 gitignore），或用 `ONION_APPSTORE_CONFIG` 指向其它文件。`ASC_PRIVATE_KEY` 填本机 `.p8` 绝对路径。禁止打印凭据和私钥内容。同事必须在内网才能访问 Jenkins。
 
 用户没给 `x.y.z` 时只问版本号，然后停。给了版本号就先触发 Jenkins 打包，把版本、构建、更新说明、分阶段发布和出口合规都做完。用户没指定分支时，`BRANCH_NAME` 固定用 `Releaseing`。
 
@@ -52,7 +52,7 @@ curl -fsSL https://asccli.sh/install | bash
 装好后告诉我，再继续提审。
 ```
 
-2. `asc auth status`。未登录时执行 `python3 ~/.cursor/skills/onion-appstore-submit/scripts/login_asc.py`。脚本从本目录的 `config.env` 和 `AuthKey_Y7UT4R9978.p8` 登录，钥匙串只存在这台 Mac 上，换机器要再登一次。
+2. `asc auth status`。未登录时执行 `python3 ~/.cursor/skills/onion-appstore-submit/scripts/login_asc.py`。脚本从本机注入的凭据文件和 `ASC_PRIVATE_KEY` 指向的 `.p8` 登录；钥匙串只存在这台 Mac 上，换机器要再登一次。
 3. 只触发 Jenkins，不要在这一步干等。商店打包通常要 30–90 分钟：
 
 ```bash

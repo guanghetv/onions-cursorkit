@@ -132,8 +132,7 @@ SDK 有代码改动时，`deliver_perf_scan.sh` 在提交前执行 `scripts/bump
   --reason "<可执行的具体原因>"
 ```
 
-默认 webhook：`https://open.feishu.cn/open-apis/bot/v2/hook/40273d0b-e8eb-4b3b-86e3-62283dd544ff`  
-可用 `FEISHU_PERF_MEMORY_SCAN_WEBHOOK` 覆盖。
+Webhook 必须本机注入：环境变量 `FEISHU_PERF_MEMORY_SCAN_WEBHOOK`，或 `~/.config/ycmath-harmony/perf-memory-scan.env`（可用 `PERF_MEMORY_SCAN_CONFIG` 换路径）。禁止把 Webhook 写入仓库。
 
 停止前检查终端是否出现 `FEISHU_PERF_MEMORY_SCAN_NOTIFICATION=sent`。没有就补发。
 

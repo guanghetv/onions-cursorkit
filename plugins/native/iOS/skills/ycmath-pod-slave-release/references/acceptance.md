@@ -2,7 +2,7 @@
 
 ## 前置
 
-- [ ] `config/gitlab.json` 已填写 `token`（或 `export GITLAB_PRIVATE_TOKEN=...` 覆盖）
+- [ ] 本机已注入 GitLab token：`config/gitlab.json`、`~/.config/ycmath-native/ycmath-pod-slave-release/gitlab.json`，或 `export GITLAB_PRIVATE_TOKEN=...`
 - [ ] 使用测试仓或可丢弃 tag
 
 ## 中学线
