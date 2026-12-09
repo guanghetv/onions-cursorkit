@@ -75,6 +75,14 @@ cd cursorkit
 
 **Settings** → **Plugins** → 添加 / 导入 marketplace → 填入 `https://gitlab.yc345.tv/backend/cursorkit` → 选择 **onions-plugins** 中的插件 → **Add to Cursor**
 
+跟 Agent 说：
+
+```text
+把 https://gitlab.yc345.tv/backend/cursorkit 加为 Cursor 插件市场，选择 onions-plugins 的 backend 并 Add to Cursor，安装 backend 插件。
+```
+
+这样就够了。
+
 Cursor 直接加载 `plugins/<name>/` 里的 rules、skills、commands。
 
 ### Claude Code
@@ -85,6 +93,14 @@ Cursor 直接加载 `plugins/<name>/` 里的 rules、skills、commands。
 claude plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git --scope user
 claude plugin install backend@onions-plugins
 ```
+
+跟 Agent 说：
+
+```text
+执行 claude plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git --scope user，再执行 claude plugin install backend@onions-plugins，安装 backend 插件。
+```
+
+这样就够了。
 
 本仓调试可改用本地路径：`claude plugin marketplace add . --scope user`，或：
 
@@ -104,6 +120,14 @@ git clone https://gitlab.yc345.tv/backend/cursorkit.git
 gemini extensions install ./cursorkit/gemini-plugins/backend
 ```
 
+跟 Agent 说：
+
+```text
+克隆 https://gitlab.yc345.tv/backend/cursorkit.git，再执行 gemini extensions install ./cursorkit/gemini-plugins/backend，安装 backend 插件。
+```
+
+这样就够了。
+
 扩展启用后加载 `skills/`、`commands/*.toml`，以及 `hooks/hooks.json`。有 rules 时：`SessionStart` 注入始终生效的规则；`AfterTool` 在 `read_file` / `write_file` / `replace` 命中 `globs` 时注入其余规则。
 
 ### OpenCode
@@ -121,6 +145,14 @@ git clone https://gitlab.yc345.tv/backend/cursorkit.git
   "plugins": ["/abs/path/cursorkit/opencode-plugins/backend/plugins/onion-rules"]
 }
 ```
+
+跟 Agent 说：
+
+```text
+克隆 https://gitlab.yc345.tv/backend/cursorkit.git，在项目 opencode.json 里把 skills 指到 opencode-plugins/backend/skills，把 plugins 指到 opencode-plugins/backend/plugins/onion-rules，安装 backend 插件。
+```
+
+这样就够了。
 
 commands 放在 OpenCode 的命令目录。只有源里有 `commands/` 的插件才会投影出这个目录，例如 `common`：
 
@@ -141,6 +173,14 @@ pi install ./cursorkit/pi-plugins/backend
 pi install ./cursorkit/pi-plugins/backend --local
 ```
 
+跟 Agent 说：
+
+```text
+克隆 https://gitlab.yc345.tv/backend/cursorkit.git，再执行 pi install ./cursorkit/pi-plugins/backend，安装 backend 插件。
+```
+
+这样就够了。
+
 `alwaysApply: true` 的规则在每次 `before_agent_start` 追加到 system prompt。其余规则在会话里 `read`、`edit` 或 `write` 的路径命中 Cursor `globs` 时注入，并留在该会话中。`backend` 里 `security-compliance` 始终注入；`go-coding-style` 只在 `**/*.go` 被读写时注入。
 
 ### Agent Plugins
@@ -153,6 +193,14 @@ pi install ./cursorkit/pi-plugins/backend --local
 git clone https://gitlab.yc345.tv/backend/cursorkit.git
 # 加载 cursorkit/agent-plugins/backend/
 ```
+
+跟 Agent 说：
+
+```text
+克隆 https://gitlab.yc345.tv/backend/cursorkit.git，按 Agent Plugins 1.0 加载 agent-plugins/backend/，安装 backend 插件。
+```
+
+这样就够了。
 
 本仓维护时若要拷到其他位置再打包：
 
@@ -170,6 +218,14 @@ Codex 没有单独的 `codex-plugins/`。只使用 Claude Code 插件兼容方�
 codex plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git
 codex plugin add backend@onions-plugins
 ```
+
+跟 Agent 说：
+
+```text
+执行 codex plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git，再执行 codex plugin add backend@onions-plugins，安装 backend 插件。
+```
+
+这样就够了。
 
 本仓调试可改用本地路径：`codex plugin marketplace add .`。
 
