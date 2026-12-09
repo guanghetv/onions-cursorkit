@@ -62,7 +62,8 @@
 
 ### 3. 敏感配置
 
-- `skills/ycmath-pod-slave-release/config/gitlab.json`：已随 skill 一并导入；也可用环境变量 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN` 覆盖。
+- `ycmath-pod-slave-release`：复制 `config/gitlab.example.json` → 本机 `config/gitlab.json` 或 `~/.config/ycmath-native/ycmath-pod-slave-release/gitlab.json`；也可用 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN`。
+- `onion-appstore-submit`：复制 `config.example.env` → `~/.config/ycmath-ios/appstore-submit.env`，`ASC_PRIVATE_KEY` 指向本机 `.p8`；禁止提交 `config.env` / `*.p8`。
 - `ios-meegle-bugfix`：参考其 `config.example.json` 生成本地 `config.local.json`。
 
 ## 同步到 Multica

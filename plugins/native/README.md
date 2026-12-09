@@ -83,7 +83,7 @@ ln -sfn "$(pwd)/Harmony/skills/hm-huawei-crash-mr-feishu" ~/.cursor/skills/hm-hu
 1. **按端落目录**：放入 `iOS/skills/`、`Android/skills/` 或 `Harmony/skills/`，目录名使用小写短横线，如 `android-crash-stats`
 2. **必须有 `SKILL.md`**：含 frontmatter（`name`、`description`），`description` 写清触发场景，便于 Agent 自动选用
 3. **建议附 `README.md`**：写清前置工具、配置项、示例对话、不会自动做的事
-4. **敏感信息不上库**：本机路径、Token 等放 `config.local.json`，并在 Skill 的 `.gitignore` 中忽略；仓库只保留 `config.example.json`
+4. **敏感信息不上库**：本机路径、Token、Webhook、私钥等放 `config.local.json` / `*.env` / `~/.config/...`，并在 Skill 的 `.gitignore` 中忽略；仓库只保留 `config.example.*` / `*.example.json`
 5. **在本 README 的「Skill 一览」中登记**：名称、状态、一句话说明
 
 ## 贡献

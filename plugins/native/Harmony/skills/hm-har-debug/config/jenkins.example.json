@@ -2,6 +2,6 @@
   "base_url": "https://jenkins-oh.yc345.tv",
   "job": "har-release",
   "debug_job": "har-debug",
-  "user": "wenchao",
-  "api_token": "11dc37d973bc33e134d1ec81160a30dcf9"
+  "user": "",
+  "api_token": ""
 }

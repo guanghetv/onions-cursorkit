@@ -22,7 +22,7 @@ description: >-
 
 **分支打 Tag 规则**：如果当前库中的分支不是 main或 master 分支就直接在功能分支上面打 tag ，不用再合一下 main或 master 了
 
-**鉴权**：`config/gitlab.json` 的 `token`（团队可改）；环境变量 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN` 可覆盖。
+**鉴权**：复制 `config/gitlab.example.json` → 本机 `config/gitlab.json`（gitignore）或 `~/.config/ycmath-native/ycmath-pod-slave-release/gitlab.json`；环境变量 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN` 可覆盖。禁止把 token 写入仓库。
 
 ## 触发词
 
@@ -45,7 +45,7 @@ description: >-
 
 ## 门禁
 
-1. 无 token（`config/gitlab.json` 与环境变量皆空）→ 停，提示填写配置或设置 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN`  
+1. 无 token（本机 `gitlab.json`、注入目录与环境变量皆空）→ 停，提示复制 example 填写或设置 `GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN`  
 2. 未知 `--line` → 停  
 3. 未给 `--project-id` 且在 line.groups 内找不到同名项目 → 停  
 4. specs 路径 `{name}/{tag}/{name}.podspec` @ `master` **已存在** → exit 1，不覆盖  

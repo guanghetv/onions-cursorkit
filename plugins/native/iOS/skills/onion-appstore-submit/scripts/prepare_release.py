@@ -4,8 +4,9 @@
 #
 # 约定：
 # - 只服务洋葱学园-AI超级进化这一条提审流程，不负责登录 App Store Connect。
-# - 私钥、Issuer ID、Jenkins 账号都放在 skill 根目录，换一台管理者的 Mac 拷贝整个目录即可。
-# - 本脚本只读 config.env 里的 Jenkins 项，不读取 .p8。标准输出只有版本、IPA 路径和文案。
+# - Jenkins 账号等敏感项从本机注入：~/.config/ycmath-ios/appstore-submit.env、
+#   skill 目录 config.env（gitignore），或 ONION_APPSTORE_CONFIG；禁止写入仓库。
+# - 本脚本只读凭据里的 Jenkins 项，不读取 .p8。标准输出只有版本、IPA 路径和文案。
 # - 用户说「提审 x.y.z」时，先 --trigger-only 触发打包并立刻返回。商店包通常要几十分钟，
 #   这期间去 App Store Connect 创建版本，再用 --queue-id 等待。默认分支 Releaseing。
 # - 包是否为本次版本，由 App Store Connect 上该营销版本的构建确认，不在本地拆 IPA。
@@ -28,14 +29,29 @@ from html.parser import HTMLParser
 from pathlib import Path
 from plistlib import load as load_plist
 
-# 凭据跟着 skill 走，不写死某个人的家目录。IPA 仍下到本机缓存，避免把上百 MB 的包放进 skill。
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-ENV_PATH = SKILL_ROOT / "config.env"
+DEFAULT_CONFIG = Path.home() / ".config" / "ycmath-ios" / "appstore-submit.env"
 NOTES_PATH = SKILL_ROOT / "references" / "whats-new.json"
 DOWNLOAD_DIR = Path.home() / ".asc" / "ipas"
 # 商店正式包在 Jenkins 工作区里的固定文件名。版本号在 Info.plist，不在文件名。
 IPA_NAME = "YCMath-iOS-Official-Release.ipa"
 DEFAULT_BRANCH = "Releaseing"
+
+
+def resolve_env_path() -> Path:
+    """解析凭据文件：环境变量 > ~/.config 注入 > skill 本地 gitignore 文件。"""
+    override = os.environ.get("ONION_APPSTORE_CONFIG", "").strip()
+    if override:
+        return Path(override).expanduser()
+    if DEFAULT_CONFIG.is_file():
+        return DEFAULT_CONFIG
+    local = SKILL_ROOT / "config.env"
+    if local.is_file():
+        return local
+    sys.exit(
+        "缺少凭据文件。请复制 config.example.env 到 "
+        f"{DEFAULT_CONFIG}（推荐）或本目录 config.env，并填写后重试。"
+    )
 
 
 def load_env(path: Path) -> dict:
@@ -46,6 +62,9 @@ def load_env(path: Path) -> dict:
     """
     if not path.is_file():
         sys.exit(f"缺少凭据文件: {path}")
+    mode = path.stat().st_mode & 0o777
+    if mode & 0o077:
+        sys.exit(f"凭据文件权限过宽（当前 {oct(mode)}），请 chmod 600: {path}")
     values = {}
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -287,15 +306,20 @@ def main() -> None:
     if args.trigger_only and args.queue_id is not None:
         sys.exit("--trigger-only 和 --queue-id 不能同时使用")
 
-    env = load_env(ENV_PATH)
+    env_path = resolve_env_path()
+    env = load_env(env_path)
     job_url = env.get("JENKINS_JOB_URL", "").rstrip("/") + "/"
-    base_url = env["JENKINS_IPA_URL"]
+    base_url = env.get("JENKINS_IPA_URL", "")
     if not base_url.endswith("/"):
         base_url += "/"
     if not job_url.startswith("http"):
-        sys.exit("config.env 缺少 JENKINS_JOB_URL")
+        sys.exit(f"{env_path} 缺少 JENKINS_JOB_URL")
+    user = env.get("JENKINS_USER", "").strip()
+    password = env.get("JENKINS_PASSWORD", "").strip()
+    if not user or not password:
+        sys.exit(f"{env_path} 缺少 JENKINS_USER 或 JENKINS_PASSWORD")
 
-    client = JenkinsClient(env["JENKINS_USER"], env["JENKINS_PASSWORD"])
+    client = JenkinsClient(user, password)
     if args.queue_id is None:
         queue_id = trigger_build(client, job_url, branch)
         print(

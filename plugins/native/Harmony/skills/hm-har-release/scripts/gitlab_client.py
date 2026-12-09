@@ -1,7 +1,8 @@
 """GitLab API v4（标准库 urllib，无第三方依赖）。
 
 用途：列 Tag、读文件、在 master/main 提交升版、创建缺失的正式 Tag。
-Token 优先级：GITLAB_PRIVATE_TOKEN / YC_GITLAB_TOKEN > config/gitlab.json。
+Token 优先级：GITLAB_PRIVATE_TOKEN / YC_GITLAB_TOKEN > skill config/gitlab.json
+> ~/.config/ycmath-native/<skill>/gitlab.json。
 项目 ID 使用 path 编码，例如 harmony/sdk/ycweb → harmony%2Fsdk%2Fycweb。
 """
 
@@ -27,15 +28,29 @@ class GitLabError(Exception):
         self.status_code = status_code
 
 
+def _read_json(path: Path) -> Dict[str, Any]:
+    """读 JSON 对象；文件不存在或非对象时返回空 dict。"""
+    if not path.is_file():
+        return {}
+    loaded = json.loads(path.read_text(encoding="utf-8"))
+    return loaded if isinstance(loaded, dict) else {}
+
+
 def load_gitlab_config(config_path: Optional[Path] = None) -> Dict[str, str]:
-    """读 host + token。配置文件默认在 skill 根目录 config/gitlab.json。"""
+    """读 host + token。
+
+    优先级：环境变量 > 显式路径 / skill 内 config/gitlab.json（gitignore）
+    > ~/.config/ycmath-native/<skill>/gitlab.json。Token 禁止入库。
+    """
     skill_root = Path(__file__).resolve().parent.parent
-    path = config_path or skill_root / "config" / "gitlab.json"
-    data: Dict[str, Any] = {}
-    if path.is_file():
-        loaded = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(loaded, dict):
-            data = loaded
+    injected = (
+        Path.home() / ".config" / "ycmath-native" / skill_root.name / "gitlab.json"
+    )
+    if config_path is not None:
+        data = _read_json(config_path)
+    else:
+        local = skill_root / "config" / "gitlab.json"
+        data = _read_json(local) or _read_json(injected)
     host = (
         os.environ.get("GITLAB_HOST")
         or os.environ.get("YC_GITLAB_HOST")
@@ -66,8 +81,9 @@ class GitLabClient:
         cfg = load_gitlab_config(config_path)
         if not cfg["token"]:
             raise GitLabError(
-                "缺少 GitLab token：填写 config/gitlab.json 的 token，"
-                "或设置 GITLAB_PRIVATE_TOKEN / YC_GITLAB_TOKEN"
+                "缺少 GitLab token：复制 config/gitlab.example.json 为 "
+                "config/gitlab.json 或 ~/.config/ycmath-native/<skill>/gitlab.json "
+                "并填写 token，或设置 GITLAB_PRIVATE_TOKEN / YC_GITLAB_TOKEN"
             )
         return cls(cfg["gitlab_host"], cfg["token"])
 

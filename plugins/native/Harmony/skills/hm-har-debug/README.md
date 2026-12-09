@@ -73,9 +73,18 @@ cp config/gitlab.json.example config/gitlab.json
 
 | 配置 | 用途 |
 |------|------|
-| `jenkins.json` 的 `user` / `api_token` | Jenkins API Token（用户 **Security** / `/me/configure`） |
-| `gitlab.json` 的 `token` | GitLab `PRIVATE-TOKEN`；省略分支升版需要 **写权限** |
+| `jenkins.example.json` → 本机 `jenkins.json` | Jenkins `user` / `api_token`（用户 **Security** / `/me/configure`） |
+| `gitlab.example.json` → 本机 `gitlab.json` | GitLab `PRIVATE-TOKEN`；省略分支升版需要 **写权限** |
+| 仓库外注入 | `~/.config/ycmath-native/hm-har-debug/{jenkins,gitlab}.json` |
 | 环境变量 | `JENKINS_OH_USER` / `JENKINS_OH_TOKEN`；`GITLAB_PRIVATE_TOKEN` / `YC_GITLAB_TOKEN` |
+
+先复制 example 再填真实值：
+
+```bash
+cp config/jenkins.example.json config/jenkins.json
+cp config/gitlab.example.json config/gitlab.json
+# 或放到 ~/.config/ycmath-native/hm-har-debug/
+```
 
 `config/jenkins.json` 与 `config/gitlab.json` 已 gitignore，**不要提交 token**。Jenkins 用户名填登录 ID。部分 Jenkins 返回 **403 而不是 401**，客户端对每个请求预发 **Basic Auth**，crumb 与 POST 共用 cookie jar。
 
