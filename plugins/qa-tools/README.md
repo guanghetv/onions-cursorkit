@@ -15,4 +15,4 @@
 
 某一端里的工具多到一份 `SKILL.md` 装不下时，在 `skills/` 下并列增加带前缀的目录，例如 `api-case-run`、`web-browser`、`app-device`。课程内容走 `cb-cli`。社区和设备通道仍由 `testdata-cli` 内部选择。
 
-第一版只有目录和入口。各 skill 的命令、回执和失败处理后续再写入对应 `SKILL.md` 与 `references/`。
+`cb-cli` 已写入安装、登录和调用入口。其余 skill 仍是目录，命令和回执后续再写入对应 `SKILL.md`。
