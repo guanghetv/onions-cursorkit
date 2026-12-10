@@ -1,7 +1,10 @@
 ---
-description: 保障开发分支卫生：禁止从测试环境基线（dev / develop / test）切出，禁止把基线的提交或文件内容带入开发分支
+description: >-
+  开发分支卫生：禁止从 dev/develop/test 基线切出功能分支，禁止把基线提交或文件合入开发分支。在创建/切换分支、merge/rebase/cherry-pick/pull，或用户提到同步测试环境、合入 develop/dev/test、从基线拉分支时启用。
 alwaysApply: true
 ---
+
+<!-- 由 skills/baseline-branch-hygiene/SKILL.md 生成，禁止手改。 -->
 
 # 开发分支卫生（禁止混入测试环境基线）
 

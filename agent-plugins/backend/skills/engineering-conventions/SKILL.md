@@ -1,6 +1,9 @@
 ---
 name: engineering-conventions
-description: "工程规范（分层、日志、链路追踪、CI/CD、版本锁定）. Prefer when working on files matching: **/*.go, **/Makefile, **/.gitlab-ci.yml, go.mod"
+description: >-
+  Go 工程分层、日志、OpenTelemetry、请求超时、CI/CD 与 Go 版本锁定约定。在调整后端工程结构、日志/链路、Makefile、.gitlab-ci.yml、go.mod，或用户提到分层、otel、超时、版本锁定时启用。
+globs: "**/*.go, **/Makefile, **/.gitlab-ci.yml, go.mod"
+alwaysApply: false
 ---
 
 # 工程规范

@@ -1,11 +1,15 @@
 ---
 name: dev-workflow
 description: >-
-  后端需求研发工作流编排。Triggers: 新需求/新功能/开始开发/继续开发/前端契约/
-  前端spec/OpenAPI/测试spec/跑验收/归档。编排 OpenSpec + Superpowers；含两类审查
-  （aicr-local /cr 提交前、requesting-code-review 合并前）、Git commit 门禁、
-  e2e-verify、Feishu MCP、可选 Proto/OpenAPI。非 Go 栈时替换构建/测试命令。
+  后端 Superpowers+OpenSpec 研发编排：设计探索、tasks、TDD、aicr/CR、e2e 与归档；含路径命中写入门禁。在后端需求开发、OpenSpec 落盘、联调提测，或用户提到开始开发、继续开发、openspec、后端工作流时启用。
+globs:
+  - "**/*.go"
+  - "**/*.proto"
+  - "openspec/**"
+ruleBody: references/always.md
 ---
+
+路径命中时的写入门禁见 `references/always.md`（由 packaging 生成 Cursor rule）。
 
 # 后端需求研发工作流编排
 

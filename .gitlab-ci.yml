@@ -19,9 +19,6 @@ packaging-check:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
   script:
-    # 钩子测试会执行 onion-rules.js，python 镜像里没有 node。
-    - apt-get update && apt-get install -y --no-install-recommends nodejs
-    - command -v node >/dev/null || ln -sf "$(command -v nodejs)" /usr/local/bin/node
     - python3 packaging/cli.py check --all
     - python3 -m unittest packaging.tests.test_packaging -v
 

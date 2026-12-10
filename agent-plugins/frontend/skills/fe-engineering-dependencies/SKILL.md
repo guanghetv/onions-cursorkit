@@ -1,6 +1,15 @@
 ---
 name: fe-engineering-dependencies
-description: "依赖治理、供应链与版本对齐的通用规范。编辑 package.json、锁文件或 overrides 相关配置时加载。. Prefer when working on files matching: - \"**/package.json\" - \"pnpm-lock.yaml\" - \"package-lock.json\" - \"yarn.lock\" - \"**/.syncpackrc\" - \"**/syncpack.config.*"
+description: >-
+  前端依赖治理、供应链与版本对齐约定。在编辑 package.json、锁文件、overrides，或用户提到依赖升级、audit、overrides、供应链时启用。
+globs:
+  - "**/package.json"
+  - "pnpm-lock.yaml"
+  - "package-lock.json"
+  - "yarn.lock"
+  - "**/.syncpackrc"
+  - "**/syncpack.config.*"
+alwaysApply: false
 ---
 
 # 前端工程：依赖与供应链

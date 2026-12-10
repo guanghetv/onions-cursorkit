@@ -11,12 +11,9 @@ Standard layout under plugin root:
   hooks/hooks.json
   .mcp.json
 
-Cursor `rules/*.mdc` is not a Claude plugin component that auto-loads.
-Project it to `rules/*.md` + `hooks/hooks.json` +
-`scripts/onion-rules.js`: SessionStart injects alwaysApply rules;
-PostToolUse injects glob-scoped rules when Read/Edit/Write paths match.
-Do not declare a `rules` key in plugin.json, and do not fold rules into
-`skills/`.
+Cursor `rules/*.mdc` stays on the Cursor plugin. Claude receives the same
+rules as source `skills/` (copied as-is). Do not project `hooks/` or
+`rules/` into the Claude package.
 """
 
 from __future__ import annotations
@@ -35,14 +32,6 @@ from packaging.core import (
     parse_frontmatter,
     plugin_source_dir,
     write_json,
-)
-from packaging.rules_inject import (
-    COMMAND_HOOK_JS,
-    claude_hooks_json,
-    rule_records,
-    validate_rule_markdown,
-    write_command_hook_script,
-    write_rule_markdown_files,
 )
 
 # Known Claude plugin.json top-level keys (extras are stripped with warnings).
@@ -110,13 +99,8 @@ class ClaudeAdapter(BaseAdapter):
                 path.unlink()
 
         self._copy_skills(name, target)
-        self._project_rules_as_hooks(name, target)
         self._copy_commands_md(name, target)
         self._copy_optional_dirs(name, target, ("scripts", "references", "assets"))
-        # Re-write hook script after optional scripts copy so source scripts
-        # cannot overwrite the generated injector.
-        if (target / "hooks" / "hooks.json").is_file():
-            write_command_hook_script(target / "scripts")
 
         source = plugin_source_dir(name)
         mcp_src = source / "mcp.json"
@@ -229,13 +213,8 @@ class ClaudeAdapter(BaseAdapter):
             "- `.cursor-plugin/marketplace.json` → `plugins/<name>/`\n"
             "- `.claude-plugin/marketplace.json` → `claude-plugins/<name>/`\n\n"
             "每个 Claude 插件根含 `.claude-plugin/plugin.json` + `skills/` / "
-            "`commands/` / `hooks/` / `.mcp.json`。`skills/` 只镜像源 skills，"
-            "`commands/` 只镜像源 commands。Cursor `rules/*.mdc` 投影为 "
-            "`rules/*.md`，由 `hooks/hooks.json` + "
-            "`scripts/onion-rules.js` 注入：`alwaysApply: true` 在 "
-            "`SessionStart` 进入上下文，其余规则在 `Read` / `Edit` / `Write` / "
-            "`Bash` 命中 `globs` 时注入。插件启用后即可分发，不必再拷 "
-            "`.claude/rules`。\n\n"
+            "`commands/` / `.mcp.json`。规则以源 `skills/` 分发，不投影 "
+            "`hooks/` 或 `rules/`。Cursor 仍从 `plugins/**/rules/*.mdc` 加载常驻规则。\n\n"
             "## 校验 / 加载\n\n"
             "```bash\n"
             "claude plugin validate ./claude-plugins/<name>\n"
@@ -245,49 +224,19 @@ class ClaudeAdapter(BaseAdapter):
             encoding="utf-8",
         )
 
-    def _project_rules_as_hooks(self, name: str, target: Path) -> None:
-        records = rule_records(plugin_source_dir(name) / "rules")
-        if not records:
-            return
-        write_rule_markdown_files(target, records)
-        hooks_dir = target / "hooks"
-        hooks_dir.mkdir(parents=True, exist_ok=True)
-        write_json(hooks_dir / "hooks.json", claude_hooks_json())
-        write_command_hook_script(target / "scripts")
-
     def _validate_component_split(self, name: str, target: Path) -> list[str]:
         source = plugin_source_dir(name)
         errors: list[str] = []
-        records = rule_records(source / "rules")
-        hooks_path = target / "hooks" / "hooks.json"
-        script_path = target / "scripts" / "onion-rules.js"
-        rules_dir = target / "rules"
-        legacy = target / ".claude" / "rules"
-        if legacy.exists():
-            errors.append(
-                f"{legacy}: remove .claude/rules; rules load through plugin hooks"
-            )
-        if not records:
-            if hooks_path.exists():
-                errors.append(f"{hooks_path}: hooks written without rules")
-            if rules_dir.exists():
-                errors.extend(validate_rule_markdown(rules_dir, [], "Claude"))
-        else:
-            errors.extend(validate_rule_markdown(rules_dir, records, "Claude"))
-            if not hooks_path.is_file():
-                errors.append(f"{hooks_path}: missing Claude rules hooks")
-            else:
-                try:
-                    hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError) as exc:
-                    errors.append(f"{hooks_path}: invalid JSON ({exc})")
-                else:
-                    if hooks != claude_hooks_json():
-                        errors.append(f"{hooks_path}: Claude hooks drifted")
-            if not script_path.is_file():
-                errors.append(f"{script_path}: missing onion-rules hook script")
-            elif script_path.read_text(encoding="utf-8") != COMMAND_HOOK_JS:
-                errors.append(f"{script_path}: onion-rules hook script drifted")
+        for forbidden in (
+            target / "hooks",
+            target / "rules",
+            target / "scripts" / "onion-rules.js",
+            target / ".claude" / "rules",
+        ):
+            if forbidden.exists():
+                errors.append(
+                    f"{forbidden}: Claude packages deliver rules as skills, not hooks"
+                )
         source_skills = source / "skills"
         source_names = (
             {path.name for path in source_skills.iterdir() if path.is_dir()}
@@ -326,7 +275,7 @@ class ClaudeAdapter(BaseAdapter):
         if "rules" in manifest:
             errors.append(
                 f"{manifest_path}: `rules` is not a Claude plugin field; "
-                "project Cursor rules through hooks instead"
+                "deliver Cursor rules as source skills"
             )
         errors.extend(self._validate_component_split(name, target))
         # Default-layout keys should not replace/duplicate discovery unnecessarily

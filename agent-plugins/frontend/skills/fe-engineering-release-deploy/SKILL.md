@@ -1,6 +1,14 @@
 ---
 name: fe-engineering-release-deploy
-description: "多环境构建、产物与发布/部署检查项的通用规范。编辑 CI/CD、Dockerfile 或构建模式相关配置时加载。. Prefer when working on files matching: - \"**/.github/workflows/**\" - \"**/.gitlab-ci.yml\" - \"**/Dockerfile*\" - \"**/vite.config.*\" - \"**/.env.example"
+description: >-
+  多环境构建、产物与发布/部署检查约定。在编辑 CI/CD、Dockerfile、构建模式或发布脚本，或用户提到发布、部署、环境构建、产物时启用。
+globs:
+  - "**/.github/workflows/**"
+  - "**/.gitlab-ci.yml"
+  - "**/Dockerfile*"
+  - "**/vite.config.*"
+  - "**/.env.example"
+alwaysApply: false
 ---
 
 # 前端工程：发布与部署

@@ -1,6 +1,9 @@
 ---
 name: go-error-handling
-description: "Go 错误处理规范（panic 限制、错误返回、调用方处理）. Prefer when working on files matching: **/*.go"
+description: >-
+  Go 错误处理：禁止业务 panic、errors.Is/As、错误包装与返回约定。在编写或审查错误处理、或用户提到 panic、errors.Is、错误包装、错误返回时启用。
+globs: "**/*.go"
+alwaysApply: false
 ---
 
 # Go 错误处理规范

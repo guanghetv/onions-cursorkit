@@ -11,7 +11,7 @@
 - `.cursor-plugin/marketplace.json` → `plugins/<name>/`
 - `.claude-plugin/marketplace.json` → `claude-plugins/<name>/`
 
-每个 Claude 插件根含 `.claude-plugin/plugin.json` + `skills/` / `commands/` / `hooks/` / `.mcp.json`。`skills/` 只镜像源 skills，`commands/` 只镜像源 commands。Cursor `rules/*.mdc` 投影为 `rules/*.md`，由 `hooks/hooks.json` + `scripts/onion-rules.js` 注入：`alwaysApply: true` 在 `SessionStart` 进入上下文，其余规则在 `Read` / `Edit` / `Write` / `Bash` 命中 `globs` 时注入。插件启用后即可分发，不必再拷 `.claude/rules`。
+每个 Claude 插件根含 `.claude-plugin/plugin.json` + `skills/` / `commands/` / `.mcp.json`。规则以源 `skills/` 分发，不投影 `hooks/` 或 `rules/`。Cursor 仍从 `plugins/**/rules/*.mdc` 加载常驻规则。
 
 ## 校验 / 加载
 

@@ -1,6 +1,18 @@
 ---
 name: fe-engineering-toolchain-env
-description: "Node 运行时、包管理器、锁文件与本地/CI 环境对齐的通用规范。编辑 package.json、锁文件或环境相关文件时加载。. Prefer when working on files matching: - \"**/package.json\" - \"pnpm-lock.yaml\" - \"package-lock.json\" - \"yarn.lock\" - \".npmrc\" - \".yarnrc.yml\" - \".nvmrc\" - \".node-version\" - \"**/.env.example"
+description: >-
+  Node 运行时、包管理器、锁文件与本地/CI 环境对齐约定。在编辑 packageManager、.nvmrc、锁文件或环境相关配置，或用户提到 Node 版本、pnpm、锁文件、环境对齐时启用。
+globs:
+  - "**/package.json"
+  - "pnpm-lock.yaml"
+  - "package-lock.json"
+  - "yarn.lock"
+  - ".npmrc"
+  - ".yarnrc.yml"
+  - ".nvmrc"
+  - ".node-version"
+  - "**/.env.example"
+alwaysApply: false
 ---
 
 # 前端工程：工具链与环境

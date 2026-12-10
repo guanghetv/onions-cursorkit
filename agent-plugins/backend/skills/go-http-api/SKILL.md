@@ -1,6 +1,9 @@
 ---
 name: go-http-api
-description: "Go HTTP 接口返回值规范（状态码）. Prefer when working on files matching: **/*.go"
+description: >-
+  Go HTTP API 状态码与响应约定，禁止业务失败一律 200。在编写或审查 HTTP handler/API，或用户提到状态码、HTTP 响应、接口返回时启用。
+globs: "**/*.go"
+alwaysApply: false
 ---
 
 # HTTP 接口返回值规范

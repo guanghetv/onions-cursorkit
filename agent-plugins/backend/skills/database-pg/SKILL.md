@@ -1,6 +1,9 @@
 ---
 name: database-pg
-description: "PostgreSQL 数据库规范（建表、索引、SQL、事务、连接池）. Prefer when working on files matching: **/*.go, **/migrations/**, **/db/**, **/sql/**"
+description: >-
+  PostgreSQL 建表、主键、索引、注释、事务与连接池约定。在编写或审查 Go/SQL、迁移脚本、pgx/GORM 访问层，或用户提到 PostgreSQL、建表、索引、事务、连接池时启用。
+globs: "**/*.go, **/migrations/**, **/db/**, **/sql/**"
+alwaysApply: false
 ---
 
 # PostgreSQL 数据库规范

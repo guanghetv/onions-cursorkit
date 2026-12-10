@@ -1,5 +1,5 @@
 ---
-description: 依赖治理、供应链与版本对齐的通用规范。编辑 package.json、锁文件或 overrides 相关配置时加载。
+description: 前端依赖治理、供应链与版本对齐约定。在编辑 package.json、锁文件、overrides，或用户提到依赖升级、audit、overrides、供应链时启用。
 globs:
   - "**/package.json"
   - "pnpm-lock.yaml"
@@ -9,6 +9,8 @@ globs:
   - "**/syncpack.config.*"
 alwaysApply: false
 ---
+
+<!-- 由 skills/fe-engineering-dependencies/SKILL.md 生成，禁止手改。 -->
 
 # 前端工程：依赖与供应链
 

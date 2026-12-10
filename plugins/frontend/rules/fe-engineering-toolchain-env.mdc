@@ -1,5 +1,5 @@
 ---
-description: Node 运行时、包管理器、锁文件与本地/CI 环境对齐的通用规范。编辑 package.json、锁文件或环境相关文件时加载。
+description: Node 运行时、包管理器、锁文件与本地/CI 环境对齐约定。在编辑 packageManager、.nvmrc、锁文件或环境相关配置，或用户提到 Node 版本、pnpm、锁文件、环境对齐时启用。
 globs:
   - "**/package.json"
   - "pnpm-lock.yaml"
@@ -12,6 +12,8 @@ globs:
   - "**/.env.example"
 alwaysApply: false
 ---
+
+<!-- 由 skills/fe-engineering-toolchain-env/SKILL.md 生成，禁止手改。 -->
 
 # 前端工程：工具链与环境
 

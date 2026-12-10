@@ -1,6 +1,17 @@
 ---
 name: onion-sdd
-description: "Onion SDD guardrails for mini/light/full OpenSpec changes.. Prefer when working on files matching: - \"openspec/**\" - \"**/*.vue\" - \"**/*.tsx\" - \"**/*.jsx\" - \"**/*.ts\" - \"**/*.js\" - \"**/*.css\" - \"**/*.scss\" - \"**/*.less"
+description: >-
+  Onion SDD 护栏：mini/light/full OpenSpec 变更边界与 slash command 纪律。在编辑 openspec/**、前端源码相关路径，或用户提到 /onsf-*、Onion SDD、OpenSpec 变更时启用。
+globs:
+  - "openspec/**"
+  - "**/*.vue"
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.ts"
+  - "**/*.js"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.less"
 ---
 
 # Onion SDD 规则

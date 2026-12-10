@@ -1,0 +1,13 @@
+{
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+    "mcpServers": {
+        "contextforge": {
+            "url": "https://contextforge.yc345.tv/servers/fc9e763e950446bead8229ccf6d00252/mcp",
+            "headers": {
+                "Authorization": "Bearer ${CONTEXT_FORGE_TOKEN}",
+                "X-Archery-Username": "${ARCHERY_USERNAME}",
+                "X-Archery-Password": "${ARCHERY_PASSWORD}"
+            }
+        }
+    }
+}

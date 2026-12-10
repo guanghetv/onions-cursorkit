@@ -1,6 +1,9 @@
 ---
 name: go-coding-style
-description: "Go 代码风格规范（格式化、命名、注释、导入）. Prefer when working on files matching: **/*.go"
+description: >-
+  Go 代码风格：命名、注释、导入、格式化、receiver 与导出名约定。在编写或审查 .go 文件，或用户提到 gofmt、命名规范、导出名、代码风格时启用。
+globs: "**/*.go"
+alwaysApply: false
 ---
 
 # Go 代码风格规范

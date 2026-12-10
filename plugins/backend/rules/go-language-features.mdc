@@ -1,8 +1,11 @@
 ---
-description: Go 语言特性规范（嵌套、变量、切片/map/channel、并发、接口、泛型、字符串）
+description: >-
+  Go 语言特性：变量/切片/map/channel、并发退出、接口与泛型、字符串处理约定。在编写或审查 Go 并发与集合代码，或用户提到 goroutine、channel、泛型、strings.Builder 时启用。
 globs: "**/*.go"
 alwaysApply: false
 ---
+
+<!-- 由 skills/go-language-features/SKILL.md 生成，禁止手改。 -->
 
 # Go 语言特性规范
 

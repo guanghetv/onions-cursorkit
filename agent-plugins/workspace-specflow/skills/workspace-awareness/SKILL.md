@@ -1,6 +1,10 @@
 ---
 name: workspace-awareness
-description: "当前工作区是一个 specs 仓库（含 requirements/ 和 workspace-repos.json），启用 workspace-specflow 多角色协作工作流。. Prefer when working on files matching: - \"requirements/**\" - \"**/workspace-repos.json"
+description: >-
+  识别 specs 仓库（requirements/ 与 workspace-repos.json）并启用多角色协作工作流。在编辑 requirements 或 workspace-repos.json，或用户提到 specs 仓库、需求层、workspace-specflow 时启用。
+globs:
+  - "requirements/**"
+  - "**/workspace-repos.json"
 ---
 
 # Workspace Specflow 多角色协作工作流（全局意识）

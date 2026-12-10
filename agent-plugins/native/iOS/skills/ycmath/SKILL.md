@@ -1,6 +1,8 @@
 ---
 name: ycmath
-description: "Coding rule projected from Cursor rules/ycmath.mdc. Apply whenever relevant in this session."
+description: >-
+  洋葱数学 iOS 工程约定：Swift 5.0、先读 common/swift/objc 规则与样板，勿用指定 MCP 拉规则。在 ycmath iOS 开发、读写 Swift/OC，或用户提到洋葱数学 iOS、ycmath 规范时启用。
+alwaysApply: true
 ---
 
 - 使用 swift 5.0的语法

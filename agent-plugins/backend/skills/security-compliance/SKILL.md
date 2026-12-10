@@ -1,6 +1,9 @@
 ---
 name: security-compliance
-description: "安全合规规范（设备脱敏、敏感信息加密、视频加密、接口签名）. Apply whenever relevant in this session. Prefer when working on files matching: **/*.go"
+description: >-
+  Go 后端安全合规：设备参数脱敏（如 omvd）、个人敏感信息加密存储、已注销用户脱敏。在编写或审查 Go 业务与存储层、处理设备标识/手机号/身份证，或用户提到脱敏、omvd、加密存储、合规、注销用户时启用。
+globs: "**/*.go"
+alwaysApply: true
 ---
 
 # 安全合规规范

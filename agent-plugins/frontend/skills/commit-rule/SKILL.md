@@ -1,6 +1,8 @@
 ---
 name: commit-rule
-description: "Commit 信息规范：约定式提交格式、类型与中文描述要求。. Apply whenever relevant in this session."
+description: >-
+  Commit 信息规范：Conventional Commits、中文描述、按变更拆分多条提交。在创建 git commit、整理提交说明，或用户提到 commit message、提交规范、约定式提交时启用。
+alwaysApply: true
 ---
 
 # Commit 信息规范

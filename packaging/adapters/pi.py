@@ -15,15 +15,6 @@ from packaging.core import (
     plugin_source_dir,
     write_json,
 )
-from packaging.rules_inject import (
-    PI_EXTENSION_JS,
-    rule_records,
-    validate_rule_markdown,
-    write_pi_extension,
-    write_rule_markdown_files,
-)
-
-
 class PiAdapter(BaseAdapter):
     agent = "pi"
 
@@ -46,7 +37,6 @@ class PiAdapter(BaseAdapter):
             agents.unlink()
 
         self._copy_skills(name, target)
-        self._project_pi_rules(name, target)
         self._copy_optional_dirs(name, target, ("scripts", "references", "assets"))
 
         commands = plugin_source_dir(name) / "commands"
@@ -74,8 +64,6 @@ class PiAdapter(BaseAdapter):
             package["pi"]["skills"] = ["./skills"]
         if (target / "prompts").is_dir():
             package["pi"]["prompts"] = ["./prompts/*.md"]
-        if (target / "extensions" / "onion-rules.js").is_file():
-            package["pi"]["extensions"] = ["./extensions/onion-rules.js"]
         write_json(target / "package.json", package)
 
         root = AGENT_ROOTS["pi"]
@@ -127,45 +115,23 @@ class PiAdapter(BaseAdapter):
             errors.append(f"{pkg_path}: Pi packages have no rules field")
         errors.extend(self._validate_skills_match_source(name, target))
         errors.extend(
-            self._validate_pi_rules(name, target, pi if isinstance(pi, dict) else {})
+            self._validate_no_hooks(target, pi if isinstance(pi, dict) else {})
         )
         return errors
 
-    def _project_pi_rules(self, name: str, target: Path) -> None:
-        records = rule_records(plugin_source_dir(name) / "rules")
-        if not records:
-            return
-        write_rule_markdown_files(target, records)
-        write_pi_extension(target / "extensions")
-
-    def _validate_pi_rules(self, name: str, target: Path, pi_manifest: dict) -> list[str]:
-        records = rule_records(plugin_source_dir(name) / "rules")
-        agents = target / "AGENTS.md"
-        extension = target / "extensions" / "onion-rules.js"
-        rules_dir = target / "rules"
-        if not records:
-            errors = []
-            if agents.exists():
-                errors.append(f"{agents}: Pi rules must not use AGENTS.md")
-            if extension.exists():
-                errors.append(f"{extension}: extension written without rules")
-            if "extensions" in pi_manifest:
+    def _validate_no_hooks(self, target: Path, pi_manifest: dict) -> list[str]:
+        errors: list[str] = []
+        for forbidden in (
+            target / "AGENTS.md",
+            target / "extensions",
+            target / "rules",
+        ):
+            if forbidden.exists():
                 errors.append(
-                    f"{target / 'package.json'}: pi.extensions set without rules"
+                    f"{forbidden}: Pi packages deliver rules as skills, not extensions"
                 )
-            return errors
-        errors = []
-        if agents.exists():
+        if "extensions" in pi_manifest:
             errors.append(
-                f"{agents}: remove AGENTS.md; rules load through the Pi extension"
+                f"{target / 'package.json'}: pi.extensions is not used; rules are skills"
             )
-        if pi_manifest.get("extensions") != ["./extensions/onion-rules.js"]:
-            errors.append(
-                f"{target / 'package.json'}: pi.extensions must be ['./extensions/onion-rules.js']"
-            )
-        if not extension.is_file():
-            errors.append(f"{extension}: missing Pi rules extension")
-        elif extension.read_text(encoding="utf-8") != PI_EXTENSION_JS:
-            errors.append(f"{extension}: Pi rules extension drifted")
-        errors.extend(validate_rule_markdown(rules_dir, records, "Pi"))
         return errors

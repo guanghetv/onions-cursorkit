@@ -15,16 +15,6 @@ from packaging.core import (
     plugin_source_dir,
     write_json,
 )
-from packaging.rules_inject import (
-    COMMAND_HOOK_JS,
-    gemini_hooks_json,
-    rule_records,
-    validate_rule_markdown,
-    write_command_hook_script,
-    write_rule_markdown_files,
-)
-
-
 class GeminiAdapter(BaseAdapter):
     agent = "gemini"
 
@@ -74,7 +64,6 @@ class GeminiAdapter(BaseAdapter):
                 extension["mcpServers"] = mcp_data["mcpServers"]
             elif isinstance(mcp_data, dict):
                 extension["mcpServers"] = mcp_data
-        self._project_gemini_rules(name, target)
         write_json(target / "gemini-extension.json", extension)
 
         root = AGENT_ROOTS["gemini"]
@@ -122,54 +111,24 @@ class GeminiAdapter(BaseAdapter):
         if (target / ".cursor-plugin").exists():
             errors.append(f"{target}: must not contain .cursor-plugin")
         errors.extend(self._validate_skills_match_source(name, target))
-        errors.extend(self._validate_gemini_rules(name, target, extension))
+        errors.extend(self._validate_no_hooks(target, extension))
         return errors
 
-    def _project_gemini_rules(self, name: str, target: Path) -> None:
-        records = rule_records(plugin_source_dir(name) / "rules")
-        if not records:
-            return
-        write_rule_markdown_files(target, records)
-        hooks_dir = target / "hooks"
-        hooks_dir.mkdir(parents=True, exist_ok=True)
-        write_json(hooks_dir / "hooks.json", gemini_hooks_json())
-        write_command_hook_script(target / "scripts")
-
-    def _validate_gemini_rules(
-        self, name: str, target: Path, extension: dict
-    ) -> list[str]:
-        records = rule_records(plugin_source_dir(name) / "rules")
-        hooks_path = target / "hooks" / "hooks.json"
-        script_path = target / "scripts" / "onion-rules.js"
-        rules_dir = target / "rules"
-        gemini_md = target / "GEMINI.md"
+    def _validate_no_hooks(self, target: Path, extension: dict) -> list[str]:
         errors: list[str] = []
         if extension.get("contextFileName"):
             errors.append(
                 f"{target / 'gemini-extension.json'}: remove contextFileName; "
-                "rules load through extension hooks"
+                "rules ship as skills"
             )
-        if gemini_md.exists():
-            errors.append(f"{gemini_md}: remove GEMINI.md; rules load through hooks")
-        if not records:
-            if hooks_path.exists():
-                errors.append(f"{hooks_path}: hooks written without rules")
-            if rules_dir.exists():
-                errors.extend(validate_rule_markdown(rules_dir, [], "Gemini"))
-            return errors
-        errors.extend(validate_rule_markdown(rules_dir, records, "Gemini"))
-        if not hooks_path.is_file():
-            errors.append(f"{hooks_path}: missing Gemini rules hooks")
-        else:
-            try:
-                hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                errors.append(f"{hooks_path}: invalid JSON ({exc})")
-            else:
-                if hooks != gemini_hooks_json():
-                    errors.append(f"{hooks_path}: Gemini hooks drifted")
-        if not script_path.is_file():
-            errors.append(f"{script_path}: missing onion-rules hook script")
-        elif script_path.read_text(encoding="utf-8") != COMMAND_HOOK_JS:
-            errors.append(f"{script_path}: onion-rules hook script drifted")
+        for forbidden in (
+            target / "GEMINI.md",
+            target / "hooks",
+            target / "rules",
+            target / "scripts" / "onion-rules.js",
+        ):
+            if forbidden.exists():
+                errors.append(
+                    f"{forbidden}: Gemini packages deliver rules as skills, not hooks"
+                )
         return errors

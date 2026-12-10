@@ -2,6 +2,7 @@
   "version": 1,
   "source": "plugins/workspace-specflow",
   "files": {
+    "plugins/workspace-specflow/skills/agent-hard-rules/SKILL.md": "8d65fa35f4ca53b3b7395d3a90d61f3c7a896ee8ecd9f77bb6a486c40e090332",
     "plugins/workspace-specflow/skills/pm-proto/SKILL.md": "3771b9541d6985fc0059f6936fcb98e9738aba85c89ca47cd950c43305e8a3f3",
     "plugins/workspace-specflow/skills/pm-spec/SKILL.md": "b79dce6f67ed890f71a1f25972b30257469c0f25977acf3ac1ed42381122201e",
     "plugins/workspace-specflow/skills/pm-spec/references/prd-template.md": "35a842fb8a5ca818009b78f17d6fee8c3bd63b66e74e038e545a62a05ab27b50",
@@ -31,6 +32,7 @@
     "plugins/workspace-specflow/skills/req-new/SKILL.md": "0d09fe93e592c5df886687319a87b3a7d635db3fca40be829a179993eb39d56a",
     "plugins/workspace-specflow/skills/req-new/references/templates.md": "d17ea8ee44045476aa074392921919d83b743250e7ce738f15c6248c701fecda",
     "plugins/workspace-specflow/skills/req-status/SKILL.md": "908a741361f25a378568b61d153bd0128b445616bb89dba525838bd7e162b104",
+    "plugins/workspace-specflow/skills/workspace-awareness/SKILL.md": "e2b16fb6d7c671406ad0d26c6cab731e3e1519d8ab88e9f9d7c761e6cac1b06a",
     "plugins/workspace-specflow/commands/pm-proto.md": "4c90e6f5a31b84e2f504a4f6c5ea6829ecab0b6306595367ecdcf956a8244642",
     "plugins/workspace-specflow/commands/pm-spec.md": "90023c4441fc90300131e33ed276f0d14b27050e05d052142ae0efadd01fec03",
     "plugins/workspace-specflow/commands/prd-check.md": "fe5706cfe68a929c34c025b89876789b9ed9dd6c071c574f0563fef58aecfbca",
@@ -43,8 +45,8 @@
     "plugins/workspace-specflow/commands/qa-sync-xmind.md": "46f78323a40b8e31724306b11232df328f1ea21170a73c77e2a4c9ba21964d5f",
     "plugins/workspace-specflow/commands/req-new.md": "37365b068a427886c7f91437100d86cf98fa00ed18b8e393e45abc7695d965e5",
     "plugins/workspace-specflow/commands/req-status.md": "8d244a61f8776d3f530df29128f84439bb60d828480513fa991271849342a377",
-    "plugins/workspace-specflow/rules/agent-hard-rules.mdc": "a9c82f037af7e8b1929c8c0d1bd9be382c977ef7fb9f59483fd496d9a79b5fbd",
-    "plugins/workspace-specflow/rules/workspace-awareness.mdc": "9eae54cf878e73b3a3cf68d3d45f23e4fc5190e867d0a7b6b73b724d6f4157f9",
+    "plugins/workspace-specflow/rules/agent-hard-rules.mdc": "cf30914e9c536b3b2fd179a7f9e39f83942d1e8002fc24ea228c0b2c950defc3",
+    "plugins/workspace-specflow/rules/workspace-awareness.mdc": "2210fda2f5ab6112d458d1225717a3abe058c0fa6d10f1a1bd1ba1c24da77a14",
     "plugins/workspace-specflow/references/three-way-sync.md": "f4987f7784cfb4d5fc0bbd4ca79fa89a36298e8f1ce9a8496aa7b4f3dab309f8",
     "plugins/workspace-specflow/references/产品组PRD写作规范.md": "a6d0ff0c4c5a0a66400c0d150b9048a0899b96d425ee2848f664d2f40a1429dd"
   }

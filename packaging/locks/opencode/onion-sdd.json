@@ -7,6 +7,7 @@
     "plugins/onion-sdd/skills/full-change/SKILL.md": "b87501489a38987275de82764f598cce9a2e405be4d9c9abf9286493367ce58a",
     "plugins/onion-sdd/skills/light-change/SKILL.md": "3aa4f1f8b4640c7937ce61fa713030f862943ecd9ba40f76c434f8247c499e92",
     "plugins/onion-sdd/skills/mini-change/SKILL.md": "5b36722440015e68c35ad95047a51ae534f257961be4eafe8606c2c9c6778597",
+    "plugins/onion-sdd/skills/onion-sdd/SKILL.md": "2cec6843bbce50402dffecef37ec248e9a890f45bb220866b2041083c896a16f",
     "plugins/onion-sdd/skills/openspec-change/SKILL.md": "d1fa9865b7d55cb646fb9c188820ef838817f67c859d293fa9131e38b7535fe1",
     "plugins/onion-sdd/skills/pull-yapi/SKILL.md": "1000a73a459492335e675c57af6ae282d663152f9a8a73e2d03e9df7d4d9c34b",
     "plugins/onion-sdd/skills/re-check/SKILL.md": "1995379210bf98c07d3a17a0e69708ee5d1899a9c207f6696de7290ef2f8e94c",
@@ -19,7 +20,7 @@
     "plugins/onion-sdd/commands/onsf-fix.md": "f61919ad96da006db6462b39fa4be563307e7ac11c724873b9cd00d8c0eade81",
     "plugins/onion-sdd/commands/onsf-plan.md": "23bbbc82b3fcb1f72eba979c5188cdc94b313d275d54e813aeba130c57ba85ac",
     "plugins/onion-sdd/commands/onsf-tweak.md": "ef73f4829b4d3dbd0d06d8095e04821ee3096f1491ca61dd03c99d5b7d921269",
-    "plugins/onion-sdd/rules/onion-sdd.mdc": "076441240d63632159130f2826b36b37f95da243bb579856f9cfbdf112877f57",
+    "plugins/onion-sdd/rules/onion-sdd.mdc": "03e4f92530db7f90b14d304ac9730bae5ed126e44e338e121aad0e48d31ba891",
     "plugins/onion-sdd/scripts/finish_check.py": "5546c5ced81bff5cffb5b99d4dc7df1a363f0d43bc68fe7f3684e58cac741d03",
     "plugins/onion-sdd/scripts/onion_state.py": "542420216f7f013564d577417bf5e1cdc9fd66a833d742c5ba47407b01b36a24",
     "plugins/onion-sdd/scripts/test_onion_state.py": "94337f5afd09925f7cf57c4bada206c3463aa96f4b8d606b89f27e722058d372"

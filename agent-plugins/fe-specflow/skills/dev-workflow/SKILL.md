@@ -1,11 +1,21 @@
 ---
 name: dev-workflow
 description: >-
-  前端需求研发工作流编排。在开发前端功能时使用：需求可来自飞书、GitLab Spec、截图、文字或本地文件；
-  用户提到新需求/新功能/开始开发/继续开发/接着做/后端 spec/后端接口文档/API 文档/YApi 接口到了/re-check/对齐 YApi/测试 spec/测试用例/跑自动化验证/跑 e2e/浏览器验证/归档时也启用。
-  串联 Superpowers 与 OpenSpec，覆盖设计探索、任务规划、T1 前端开发、联调对齐与 E2E 验收归档。
-  支持多源需求采集（飞书 MCP、pull-spec 拉 GitLab Spec、pull-yapi 读 YApi 契约、re-check 对齐 mock、 截图/文字/本地文件）及 Figma MCP 设计稿参照。
+  前端 Superpowers+OpenSpec 研发编排：多源需求、design-to-opsx、TDD、联调、e2e 与归档；含路径命中写入门禁。在前端需求开发、OpenSpec 落盘、联调提测，或用户提到开始开发、继续开发、YApi、前端工作流时启用。
+globs:
+  - "**/*.vue"
+  - "**/*.js"
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.less"
+  - "openspec/**"
+ruleBody: references/always.md
 ---
+
+路径命中时的写入门禁见 `references/always.md`（由 packaging 生成 Cursor rule）。
 
 # 前端需求研发工作流编排
 

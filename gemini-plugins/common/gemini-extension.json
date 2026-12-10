@@ -1,5 +1,15 @@
 {
   "name": "common",
   "version": "0.1.2",
-  "description": "文档语言规则、/cr 代码审查命令，以及本地 AI 审查与飞书分支创建等通用技能。"
+  "description": "文档语言规则、/cr 代码审查命令，以及本地 AI 审查与飞书分支创建等通用技能。",
+  "mcpServers": {
+    "contextforge": {
+      "url": "https://contextforge.yc345.tv/servers/fc9e763e950446bead8229ccf6d00252/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CONTEXT_FORGE_TOKEN}",
+        "X-Archery-Username": "${ARCHERY_USERNAME}",
+        "X-Archery-Password": "${ARCHERY_PASSWORD}"
+      }
+    }
+  }
 }

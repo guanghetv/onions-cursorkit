@@ -1,7 +1,9 @@
 ---
-description: 产品工作区 Agent 写飞书需求文档、更新评论、查询现有实现时必须遵守的禁令
+description: 产品工作区硬禁令：写飞书需求、更新评论、查询现有实现时的不可违背规则。在编写/更新 PRD 或飞书文档、查现有功能实现，或用户提到飞书需求、CodeWiki、产品规范时启用。
 alwaysApply: true
 ---
+
+<!-- 由 skills/agent-hard-rules/SKILL.md 生成，禁止手改。 -->
 
 # 必须遵守
 

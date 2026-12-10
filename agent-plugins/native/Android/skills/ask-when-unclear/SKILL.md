@@ -1,6 +1,8 @@
 ---
 name: ask-when-unclear
-description: "协作与编码约定：不明确先确认、最小变更、对齐本仓库、不擅自写文档. Apply whenever relevant in this session."
+description: >-
+  Android 协作与编码约定：不明确先确认、最小变更、对齐本仓库、不擅自写文档。在 Android 开发协作全过程，或用户提到先确认、最小改动、不要擅自写文档时启用。
+alwaysApply: true
 ---
 
 # 减少常见 LLM 编码错误

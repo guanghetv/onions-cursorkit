@@ -1,7 +1,9 @@
 ---
-description: 需求、接口、预期行为或改动范围不明确时，先向用户确认
+description: 需求、接口、预期行为或改动范围不明确时必须先向用户确认，禁止默默假设。在 Android 需求含糊、接口不清或多方案可选，或用户提到不确定、先问清楚时启用。
 alwaysApply: true
 ---
+
+<!-- 由 skills/clarify-when-unclear/SKILL.md 生成，禁止手改。 -->
 
 # 不明确先确认
 

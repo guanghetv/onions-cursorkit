@@ -11,6 +11,7 @@ from packaging.core import (
     validate_source_lock,
     write_source_lock,
 )
+from packaging.skill_rules import sync_all_skill_rules, validate_all_skill_rules
 
 
 def resolve_agents(agent: str | None) -> list[str]:
@@ -32,9 +33,11 @@ def resolve_plugins(plugin: str | None) -> list[str]:
 
 def sync(*, agent: str | None = None, plugin: str | None = None) -> list[str]:
     messages: list[str] = []
+    plugins = resolve_plugins(plugin)
+    messages.extend(sync_all_skill_rules(plugins))
     for agent_name in resolve_agents(agent):
         adapter = ADAPTERS[agent_name]
-        for plugin_name in resolve_plugins(plugin):
+        for plugin_name in plugins:
             target = adapter.sync(plugin_name)
             lock = write_source_lock(agent_name, plugin_name)
             messages.append(
@@ -45,10 +48,12 @@ def sync(*, agent: str | None = None, plugin: str | None = None) -> list[str]:
 
 
 def check(*, agent: str | None = None, plugin: str | None = None) -> list[str]:
+    plugins = resolve_plugins(plugin)
     errors = validate_cursor_isolation()
+    errors.extend(validate_all_skill_rules(plugins))
     for agent_name in resolve_agents(agent):
         adapter = ADAPTERS[agent_name]
-        for plugin_name in resolve_plugins(plugin):
+        for plugin_name in plugins:
             errors.extend(validate_source_lock(agent_name, plugin_name))
             errors.extend(adapter.validate(plugin_name))
     return errors

@@ -3,9 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
-import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,7 +16,6 @@ from packaging.core import (
     validate_cursor_isolation,
 )
 from packaging.project import check, sync
-from packaging.rules_inject import load_rendered_rules, match_glob, scoped_rule_ids
 
 
 class PackagingTests(unittest.TestCase):
@@ -124,56 +120,39 @@ class PackagingTests(unittest.TestCase):
         )
         self.assertEqual(always, "# 文档语言规范\n")
 
-    def test_opencode_rules_use_plugin_hooks(self) -> None:
+    def test_opencode_rules_are_skills(self) -> None:
         sync(agent="opencode", plugin="backend")
         sync(agent="opencode", plugin="frontend")
         errors = check(agent="opencode", plugin="backend")
         errors.extend(check(agent="opencode", plugin="frontend"))
         self.assertEqual(errors, [], msg="\n".join(errors))
+        self.assertTrue(
+            Path("opencode-plugins/backend/skills/go-coding-style/SKILL.md").is_file()
+        )
+        self.assertTrue(
+            Path(
+                "opencode-plugins/backend/skills/security-compliance/SKILL.md"
+            ).is_file()
+        )
+        self.assertFalse(Path("opencode-plugins/backend/opencode.json").exists())
+        self.assertFalse(Path("opencode-plugins/backend/rules").exists())
         self.assertFalse(
-            Path("opencode-plugins/backend/skills/go-coding-style").exists()
+            Path("opencode-plugins/backend/plugins/onion-rules").exists()
         )
-        config = json.loads(
-            Path("opencode-plugins/backend/opencode.json").read_text(encoding="utf-8")
-        )
-        self.assertEqual(config.get("plugins"), ["./plugins/onion-rules"])
-        self.assertNotIn("instructions", config)
-        self.assertFalse(Path("opencode-plugins/backend/rules/manifest.json").exists())
-        style = Path("opencode-plugins/backend/rules/go-coding-style.md").read_text(
-            encoding="utf-8"
-        )
-        security = Path(
-            "opencode-plugins/backend/rules/security-compliance.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn('globs:\n  - "**/*.go"\n', style)
-        self.assertIn("alwaysApply: false\n", style)
-        self.assertIn("# Go 代码风格规范\n", style)
-        self.assertTrue(security.startswith("---\nalwaysApply: true\n---\n"))
-        self.assertNotIn("globs:", security)
-        plugin = Path(
-            "opencode-plugins/backend/plugins/onion-rules/index.js"
-        ).read_text(encoding="utf-8")
-        self.assertIn('session.hook("context"', plugin)
-        self.assertIn('tool.hook("execute.after"', plugin)
         sync(agent="pi", plugin="frontend")
         sync(agent="gemini", plugin="frontend")
-        commit_rule = Path("pi-plugins/frontend/rules/commit-rule.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertTrue(commit_rule.startswith("---\nalwaysApply: true\n---\n"))
-        self.assertNotIn("globs:", commit_rule)
-        self.assertIn("# Commit 信息规范", commit_rule)
-        self.assertNotIn("paths:", commit_rule)
-        gemini_commit = Path(
-            "gemini-plugins/frontend/rules/commit-rule.md"
-        ).read_text(encoding="utf-8")
-        self.assertTrue(gemini_commit.startswith("---\nalwaysApply: true\n---\n"))
-        self.assertIn("# Commit 信息规范", gemini_commit)
         self.assertTrue(
-            Path("gemini-plugins/frontend/hooks/hooks.json").is_file()
+            Path("pi-plugins/frontend/skills/commit-rule/SKILL.md").is_file()
         )
+        self.assertFalse(Path("pi-plugins/frontend/rules").exists())
+        self.assertFalse(Path("pi-plugins/frontend/extensions").exists())
+        self.assertTrue(
+            Path("gemini-plugins/frontend/skills/commit-rule/SKILL.md").is_file()
+        )
+        self.assertFalse(Path("gemini-plugins/frontend/rules").exists())
+        self.assertFalse(Path("gemini-plugins/frontend/hooks").exists())
 
-    def test_claude_rules_use_hooks(self) -> None:
+    def test_claude_rules_are_skills(self) -> None:
         sync(agent="claude", plugin="backend")
         manifest = json.loads(
             Path("claude-plugins/backend/.claude-plugin/plugin.json").read_text(
@@ -187,40 +166,27 @@ class PackagingTests(unittest.TestCase):
         sync(agent="claude", plugin="frontend")
         sync(agent="claude", plugin="common")
         self.assertFalse(Path("claude-plugins/backend/.claude/rules").exists())
-        self.assertFalse(Path("claude-plugins/backend/skills/go-coding-style").exists())
+        self.assertTrue(
+            Path("claude-plugins/backend/skills/go-coding-style/SKILL.md").is_file()
+        )
         self.assertTrue(
             Path("claude-plugins/backend/skills/backend-rule-eval/SKILL.md").is_file()
         )
-        self.assertFalse(Path("claude-plugins/backend/rules/manifest.json").exists())
-        style = Path("claude-plugins/backend/rules/go-coding-style.md").read_text(
-            encoding="utf-8"
+        self.assertFalse(Path("claude-plugins/backend/rules").exists())
+        self.assertFalse(Path("claude-plugins/backend/hooks").exists())
+        self.assertFalse(
+            Path("claude-plugins/backend/scripts/onion-rules.js").exists()
         )
-        conventions = Path(
-            "claude-plugins/backend/rules/engineering-conventions.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn('globs:\n  - "**/*.go"\n', style)
-        self.assertIn("alwaysApply: false\n", style)
-        self.assertIn("# Go 代码风格规范\n", style)
-        self.assertIn('  - "**/*.go"\n', conventions)
-        self.assertIn('  - "**/Makefile"\n', conventions)
-        self.assertIn('  - "**/.gitlab-ci.yml"\n', conventions)
-        self.assertIn('  - "go.mod"\n', conventions)
-        commit = Path("claude-plugins/frontend/rules/commit-rule.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertTrue(commit.startswith("---\nalwaysApply: true\n---\n"))
-        self.assertNotIn("globs:", commit)
-        doc = Path("claude-plugins/common/rules/doc-writing-zh.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertTrue(doc.startswith("---\nalwaysApply: true\n---\n"))
-        hooks = json.loads(
-            Path("claude-plugins/backend/hooks/hooks.json").read_text(encoding="utf-8")
-        )
-        self.assertIn("SessionStart", hooks["hooks"])
-        self.assertIn("PostToolUse", hooks["hooks"])
         self.assertTrue(
-            Path("claude-plugins/backend/scripts/onion-rules.js").is_file()
+            Path(
+                "claude-plugins/backend/skills/engineering-conventions/SKILL.md"
+            ).is_file()
+        )
+        self.assertTrue(
+            Path("claude-plugins/frontend/skills/commit-rule/SKILL.md").is_file()
+        )
+        self.assertTrue(
+            Path("claude-plugins/common/skills/doc-writing-zh/SKILL.md").is_file()
         )
         split_errors = check(agent="claude", plugin="backend")
         split_errors.extend(check(agent="claude", plugin="frontend"))
@@ -248,34 +214,31 @@ class PackagingTests(unittest.TestCase):
         self.assertTrue(Path("packaging/locks/pi/backend.json").is_file())
         self.assertFalse(Path("pi-plugins/backend/source-lock.json").exists())
         self.assertFalse(Path("gemini-plugins/backend/source-lock.json").exists())
-        self.assertFalse(Path("pi-plugins/backend/skills/go-coding-style").exists())
-        self.assertFalse(Path("gemini-plugins/backend/skills/go-coding-style").exists())
+        self.assertTrue(
+            Path("pi-plugins/backend/skills/go-coding-style/SKILL.md").is_file()
+        )
+        self.assertTrue(
+            Path("gemini-plugins/backend/skills/go-coding-style/SKILL.md").is_file()
+        )
         self.assertTrue(
             Path("pi-plugins/backend/skills/backend-rule-eval/SKILL.md").is_file()
         )
         self.assertFalse(Path("pi-plugins/backend/AGENTS.md").exists())
-        style = Path("pi-plugins/backend/rules/go-coding-style.md").read_text(
-            encoding="utf-8"
-        )
-        security = Path("pi-plugins/backend/rules/security-compliance.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn('globs:\n  - "**/*.go"\n', style)
-        self.assertIn("alwaysApply: false\n", style)
-        self.assertIn("# Go 代码风格规范\n", style)
-        self.assertTrue(security.startswith("---\nalwaysApply: true\n---\n"))
-        self.assertNotIn("globs:", security)
-        self.assertFalse(Path("pi-plugins/backend/rules/manifest.json").exists())
+        self.assertFalse(Path("pi-plugins/backend/rules").exists())
+        self.assertFalse(Path("pi-plugins/backend/extensions").exists())
         pi_pkg = json.loads(
             Path("pi-plugins/backend/package.json").read_text(encoding="utf-8")
         )
         self.assertNotIn("rules", pi_pkg)
-        self.assertEqual(pi_pkg["pi"]["extensions"], ["./extensions/onion-rules.js"])
-        gemini_style = Path(
-            "gemini-plugins/backend/rules/go-coding-style.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn('globs:\n  - "**/*.go"\n', gemini_style)
-        self.assertFalse(Path("gemini-plugins/backend/rules/manifest.json").exists())
+        self.assertNotIn("extensions", pi_pkg["pi"])
+        self.assertTrue(
+            Path("pi-plugins/backend/skills/security-compliance/SKILL.md").is_file()
+        )
+        self.assertFalse(Path("gemini-plugins/backend/rules").exists())
+        self.assertFalse(Path("gemini-plugins/backend/hooks").exists())
+        self.assertFalse(
+            Path("gemini-plugins/backend/scripts/onion-rules.js").exists()
+        )
         self.assertFalse(Path("gemini-plugins/backend/GEMINI.md").exists())
         extension = json.loads(
             Path("gemini-plugins/backend/gemini-extension.json").read_text(
@@ -283,232 +246,19 @@ class PackagingTests(unittest.TestCase):
             )
         )
         self.assertNotIn("contextFileName", extension)
-        gemini_hooks = json.loads(
-            Path("gemini-plugins/backend/hooks/hooks.json").read_text(encoding="utf-8")
-        )
-        self.assertIn("SessionStart", gemini_hooks["hooks"])
-        self.assertIn("AfterTool", gemini_hooks["hooks"])
-        self.assertTrue(
-            Path("gemini-plugins/backend/scripts/onion-rules.js").is_file()
-        )
-
-    def test_command_hook_injects_always_and_glob_rules(self) -> None:
-        sync(agent="claude", plugin="backend")
-        script = Path("claude-plugins/backend/scripts/onion-rules.js").resolve()
-        with tempfile.TemporaryDirectory() as tmp:
-            trace = Path(tmp) / "trace.jsonl"
-            env = {
-                **os.environ,
-                "CLAUDE_PLUGIN_DATA": tmp,
-                "ONION_RULES_TRACE": str(trace),
-            }
-            start = subprocess.run(
-                ["node", str(script)],
-                input=json.dumps(
-                    {
-                        "hook_event_name": "SessionStart",
-                        "session_id": "t1",
-                        "cwd": str(Path.cwd()),
-                    }
-                ),
-                capture_output=True,
-                text=True,
-                env=env,
-                check=False,
-            )
-            self.assertEqual(start.returncode, 0, start.stderr)
-            start_out = json.loads(start.stdout)
-            always_text = start_out["hookSpecificOutput"]["additionalContext"]
-            self.assertIn("# 安全合规规范", always_text)
-            self.assertNotIn("# Go 代码风格规范", always_text)
-            tool = subprocess.run(
-                ["node", str(script)],
-                input=json.dumps(
-                    {
-                        "hook_event_name": "PostToolUse",
-                        "session_id": "t1",
-                        "cwd": str(Path.cwd()),
-                        "tool_name": "Read",
-                        "tool_input": {
-                            "file_path": str(Path("pkg/main.go").resolve())
-                        },
-                    }
-                ),
-                capture_output=True,
-                text=True,
-                env=env,
-                check=False,
-            )
-            self.assertEqual(tool.returncode, 0, tool.stderr)
-            tool_out = json.loads(tool.stdout)
-            scoped = tool_out["hookSpecificOutput"]["additionalContext"]
-            self.assertIn("# Go 代码风格规范", scoped)
-            again = subprocess.run(
-                ["node", str(script)],
-                input=json.dumps(
-                    {
-                        "hook_event_name": "PostToolUse",
-                        "session_id": "t1",
-                        "cwd": str(Path.cwd()),
-                        "tool_name": "Read",
-                        "tool_input": {
-                            "file_path": str(Path("pkg/other.go").resolve())
-                        },
-                    }
-                ),
-                capture_output=True,
-                text=True,
-                env=env,
-                check=False,
-            )
-            self.assertEqual(again.returncode, 0, again.stderr)
-            self.assertEqual(again.stdout.strip(), "{}")
-            rows = [
-                json.loads(line)
-                for line in trace.read_text(encoding="utf-8").splitlines()
-                if line.strip()
-            ]
-            self.assertEqual(rows[0]["event"], "SessionStart")
-            self.assertIn("security-compliance", rows[0]["injected"])
-            self.assertNotIn("go-coding-style", rows[0]["injected"])
-            self.assertIn("go-coding-style", rows[1]["injected"])
-            self.assertEqual(rows[2]["injected"], [])
-
-    def test_command_hook_reads_bash_and_apply_patch_paths(self) -> None:
-        sync(agent="claude", plugin="frontend")
-        hooks = json.loads(
-            Path("claude-plugins/frontend/hooks/hooks.json").read_text(encoding="utf-8")
-        )
-        self.assertEqual(
-            hooks["hooks"]["PostToolUse"][0]["matcher"],
-            "Read|Edit|Write|Bash",
-        )
-        script = Path("claude-plugins/frontend/scripts/onion-rules.js").resolve()
-        cwd = Path.cwd()
-        with tempfile.TemporaryDirectory() as tmp:
-            env = {
-                **os.environ,
-                "CLAUDE_PLUGIN_DATA": tmp,
-                "ONION_RULES_TRACE": str(Path(tmp) / "trace.jsonl"),
-            }
-
-            def run(session_id: str, command: str) -> tuple[str, list[str]]:
-                trace = Path(tmp) / "trace.jsonl"
-                trace.write_text("", encoding="utf-8")
-                proc = subprocess.run(
-                    ["node", str(script)],
-                    input=json.dumps(
-                        {
-                            "hook_event_name": "PostToolUse",
-                            "session_id": session_id,
-                            "cwd": str(cwd),
-                            "tool_name": "Bash",
-                            "tool_input": {"command": command},
-                        }
-                    ),
-                    capture_output=True,
-                    text=True,
-                    env=env,
-                    check=False,
-                )
-                self.assertEqual(proc.returncode, 0, proc.stderr)
-                rows = [
-                    json.loads(line)
-                    for line in trace.read_text(encoding="utf-8").splitlines()
-                    if line.strip()
-                ]
-                return proc.stdout.strip(), [row["injected"] for row in rows]
-
-            readme, readme_rows = run("bash-md", "head -n 1 README.md")
-            self.assertEqual(readme, "{}")
-            self.assertEqual(readme_rows, [[]])
-            tsx, tsx_rows = run("bash-tsx", 'head -n 1 "src/App.tsx"')
-            self.assertIn("fe-engineering-workspace-layout", tsx_rows[0])
-            self.assertIn("user-optimization-new-feature", tsx_rows[0])
-            self.assertIn("user-optimization-refactor", tsx_rows[0])
-            self.assertIn("性能重构", tsx)
-            again, again_rows = run("bash-tsx", "head -n 1 src/App.tsx")
-            self.assertEqual(again, "{}")
-            self.assertEqual(again_rows, [[]])
-            url, url_rows = run(
-                "bash-url",
-                "curl https://example.com/src/App.tsx",
-            )
-            self.assertEqual(url, "{}")
-            self.assertEqual(url_rows, [[]])
-            patch, patch_rows = run(
-                "patch-tsx",
-                "*** Begin Patch\n*** Update File: src/App.tsx\n*** End Patch\n",
-            )
-            self.assertEqual(patch_rows, [tsx_rows[0]])
-            self.assertIn("性能重构", patch)
-
-    def test_pi_extension_injects_rules_by_cursor_globs(self) -> None:
-        sync(agent="pi", plugin="backend")
-        sync(agent="pi", plugin="fe-figma-flow")
-        errors = check(agent="pi", plugin="backend")
-        errors.extend(check(agent="pi", plugin="fe-figma-flow"))
-        self.assertEqual(errors, [], msg="\n".join(errors))
-        bare = json.loads(
-            Path("pi-plugins/fe-figma-flow/package.json").read_text(encoding="utf-8")
-        )
-        self.assertNotIn("extensions", bare["pi"])
-        self.assertFalse(Path("pi-plugins/fe-figma-flow/AGENTS.md").exists())
-        self.assertFalse(Path("pi-plugins/fe-figma-flow/extensions").exists())
-        extension = Path("pi-plugins/backend/extensions/onion-rules.js").resolve().as_uri()
-        script = f"""
-import {{ matchGlob }} from {json.dumps(extension)};
-const cases = [
-  ["src/a.go", "**/*.go", true],
-  ["a.go", "**/*.go", true],
-  ["README.md", "**/*.go", false],
-  ["a/go.mod", "go.mod", true],
-  ["internal/migrations/001.sql", "**/migrations/**", true],
-  ["Makefile", "**/Makefile", true],
-  [".gitlab-ci.yml", "**/.gitlab-ci.yml", true],
-  ["src/App.tsx", "**/*.{{vue,ts,tsx,jsx}}", true],
-  ["README.md", "**/*.{{vue,ts,tsx,jsx}}", false],
-  ["src/App.tsx", "**/src/**", true],
-];
-for (const [filePath, pattern, expected] of cases) {{
-  if (matchGlob(filePath, pattern) !== expected) {{
-    console.error("mismatch", filePath, pattern, expected);
-    process.exit(1);
-  }}
-}}
-"""
-        proc = subprocess.run(
-            ["node", "--input-type=module", "-e", script],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
-        source = Path("pi-plugins/backend/extensions/onion-rules.js").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn('pi.on("before_agent_start"', source)
-        self.assertIn('["read", "edit", "write"]', source)
 
     def test_brace_globs_stay_one_pattern(self) -> None:
         braced = cursor_rule_globs(
             '---\nglobs: "**/*.{vue,ts,tsx,jsx}, **/package.json"\n---\n\n# x\n'
         )
         self.assertEqual(braced, ["**/*.{vue,ts,tsx,jsx}", "**/package.json"])
-        sync(agent="claude", plugin="frontend")
-        rules = load_rendered_rules(Path("claude-plugins/frontend/rules"))
-        by_id = {rule["id"]: rule for rule in rules}
+        rule = Path("plugins/frontend/rules/user-optimization-refactor.mdc").read_text(
+            encoding="utf-8"
+        )
         self.assertEqual(
-            by_id["user-optimization-refactor"]["globs"],
+            cursor_rule_globs(rule),
             ["**/*.{vue,ts,tsx,jsx}"],
         )
-        tsx = scoped_rule_ids(rules, "src/App.tsx")
-        self.assertIn("user-optimization-refactor", tsx)
-        self.assertIn("user-optimization-new-feature", tsx)
-        self.assertIn("fe-engineering-workspace-layout", tsx)
-        readme = scoped_rule_ids(rules, "README.md")
-        self.assertNotIn("user-optimization-refactor", readme)
-        self.assertNotIn("user-optimization-new-feature", readme)
 
     def test_agent_plugins_package_layout(self) -> None:
         sync(agent="agent-plugins", plugin="backend")
@@ -553,6 +303,59 @@ for (const [filePath, pattern, expected] of cases) {{
             Path("agent-plugins/fe-onion-stack/skills/api-convention/SKILL.md").is_file()
         )
         self.assertFalse(Path("agent-plugins/fe-onion-stack/skills/axios-skill").exists())
+
+    def test_skill_rules_generate_common_mdc(self) -> None:
+        sync(agent="claude", plugin="common")
+        doc = Path("plugins/common/rules/doc-writing-zh.mdc").read_text(encoding="utf-8")
+        self.assertIn('globs: "**/*.md"', doc)
+        self.assertIn("alwaysApply: true", doc)
+        self.assertIn("由 skills/doc-writing-zh/SKILL.md 生成", doc)
+        self.assertIn("# 文档语言规范", doc)
+        self.assertNotIn("本插件通过 marketplace 安装时", doc)
+
+    def test_skill_rules_drift_fails_check(self) -> None:
+        sync(agent="claude", plugin="common")
+        path = Path("plugins/common/rules/doc-writing-zh.mdc")
+        original = path.read_text(encoding="utf-8")
+        try:
+            path.write_text(original + "\n<!-- drift -->\n", encoding="utf-8")
+            errors = check(agent="claude", plugin="common")
+            self.assertTrue(
+                any("doc-writing-zh.mdc" in err and "drifts" in err for err in errors),
+                msg="\n".join(errors),
+            )
+        finally:
+            path.write_text(original, encoding="utf-8")
+
+    def test_dev_workflow_rule_body_is_gate_only(self) -> None:
+        sync(agent="claude", plugin="be-specflow")
+        rule = Path("plugins/be-specflow/rules/dev-workflow.mdc").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("references/always.md", rule)
+        self.assertIn("写入门禁", rule)
+        self.assertNotIn("OpenSpec + Superpowers 强制纪律", rule)
+
+    def test_skills_sh_covers_plugin_skills(self) -> None:
+        sync(agent="claude", plugin="common")
+        data = json.loads(Path("skills.sh.json").read_text(encoding="utf-8"))
+        paths = data["paths"]
+        self.assertIn("./plugins/common/skills", paths)
+        self.assertIn("./plugins/backend/skills", paths)
+        self.assertIn("./plugins/native/Android/skills", paths)
+        self.assertIn("./plugins/native/iOS/skills", paths)
+        self.assertIn("./plugins/native/Harmony/skills", paths)
+
+    def test_agent_plugins_does_not_fold_rules(self) -> None:
+        sync(agent="agent-plugins", plugin="backend")
+        self.assertFalse(
+            Path("agent-plugins/backend/skills/rule-security-compliance").exists()
+        )
+        self.assertTrue(
+            Path("agent-plugins/backend/skills/security-compliance/SKILL.md").is_file()
+        )
+        errors = check(agent="agent-plugins", plugin="backend")
+        self.assertEqual(errors, [], msg="\n".join(errors))
 
 
 if __name__ == "__main__":

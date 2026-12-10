@@ -1,6 +1,18 @@
 ---
 name: fe-engineering-monorepo
-description: "Monorepo（pnpm/npm/yarn workspaces + 任务编排）下的包边界、依赖协议与构建过滤约定。仅在检测到 workspace / 任务编排配置时由编辑器动态加载。. Prefer when working on files matching: - \"pnpm-workspace.yaml\" - \"pnpm-workspace.yml\" - \"**/pnpm-workspace.yaml\" - \"**/pnpm-workspace.yml\" - \"turbo.json\" - \"**/turbo.json\" - \"lerna.json\" - \"nx.json\" - \"**/nx.json"
+description: >-
+  Monorepo 包边界、workspace 依赖与任务过滤约定。在编辑 pnpm-workspace、turbo/nx 配置或跨包依赖，或用户提到 monorepo、workspace、turbo、包边界时启用。
+globs:
+  - "pnpm-workspace.yaml"
+  - "pnpm-workspace.yml"
+  - "**/pnpm-workspace.yaml"
+  - "**/pnpm-workspace.yml"
+  - "turbo.json"
+  - "**/turbo.json"
+  - "lerna.json"
+  - "nx.json"
+  - "**/nx.json"
+alwaysApply: false
 ---
 
 # 前端工程：Monorepo 补充规范

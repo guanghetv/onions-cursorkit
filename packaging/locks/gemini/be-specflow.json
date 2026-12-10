@@ -3,11 +3,12 @@
   "source": "plugins/be-specflow",
   "files": {
     "plugins/be-specflow/skills/design-to-opsx/SKILL.md": "493c6c8a75ee53faeee6ebf2f294f566b75c848b652dc36acb90f38f6b285859",
-    "plugins/be-specflow/skills/dev-workflow/SKILL.md": "055a9a2b472c6eb0702d6eb21728d61fedd3eae09e1200bdc61087fb7338ec9e",
+    "plugins/be-specflow/skills/dev-workflow/SKILL.md": "934c92b09655331bfa208eaa94947d87f84bd76efe88248afb06d742d792a214",
+    "plugins/be-specflow/skills/dev-workflow/references/always.md": "d24f4ca8d90dde120d3020e393ee6b664c9ba010085c5dfbf12a5c2543c9a56b",
     "plugins/be-specflow/skills/e2e-verify/SKILL.md": "1592abd453703c604a6c243caefd126ca453625eca1cae24879bd9e65855dc00",
     "plugins/be-specflow/skills/pull-spec/SKILL.md": "2efe23316b775464efb0a97bd416153f80b884dbbc430b184e8a0296a22c47be",
     "plugins/be-specflow/skills/pull-spec/references/workspace-native.md": "586d69ed44a16f9f1d4b244c2e7ba29b0c090ec8ab206786c3abac2282eebb16",
     "plugins/be-specflow/commands/be-sdd.md": "edc625b62588b7d039cfd63525c361edb90b60e4a2d2a74653b1a2495191ea8c",
-    "plugins/be-specflow/rules/dev-workflow.mdc": "ba8f80620973c4290d1e1caf5cb644dd032b01be4227641ae0296534fe6efc0e"
+    "plugins/be-specflow/rules/dev-workflow.mdc": "be07c8fac45ba2321cd77246bc586bbf2ad9ac9ce9e503f23dc60bca169db2d5"
   }
 }

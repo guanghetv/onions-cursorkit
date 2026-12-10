@@ -8,8 +8,9 @@ Portable layout (directory is the package; v1 components are skills + MCP only):
   skills/<name>/SKILL.md
   mcp.json          # only when the source declares MCP servers
 
-Cursor rules and commands are not v1 components. They are projected into
-skills/ so Cursor and Codex can still load that content from this package.
+Cursor commands are not a v1 component and are projected into skills/.
+Rules are authored as skills in the source plugin; this adapter does not
+fold ``rules/`` into skills.
 """
 
 from __future__ import annotations
@@ -24,7 +25,6 @@ from packaging.adapters.base import BaseAdapter
 from packaging.core import (
     AGENT_ROOTS,
     SKILL_NAME_RE,
-    iter_files,
     package_identity,
     parse_frontmatter,
     plugin_source_dir,
@@ -72,7 +72,6 @@ class AgentPluginsAdapter(BaseAdapter):
 
         self._copy_skills(name, target)
         self._flatten_skills(target)
-        self._project_rules_as_skills(name, target)
         self._project_commands_as_skills(name, target)
         self._write_mcp(name, target)
         self._write_manifest(name, target)
@@ -110,14 +109,14 @@ class AgentPluginsAdapter(BaseAdapter):
                 errors.append(f"{manifest_path}: author only allows name, email, url")
             elif any(not isinstance(value, str) for value in author.values()):
                 errors.append(f"{manifest_path}: author fields must be strings")
-        errors.extend(self._validate_skills(target))
+        errors.extend(self._validate_skills(name, target))
         errors.extend(self._validate_mcp(name, target))
         if (target / ".cursor-plugin").exists():
             errors.append(f"{target}: must not contain .cursor-plugin")
         if (target / "rules").exists() or (target / "commands").exists():
             errors.append(
                 f"{target}: Agent Plugins v1 has no rules/ or commands/; "
-                "project them into skills/"
+                "project commands into skills/; do not ship rules/"
             )
         return errors
 
@@ -195,12 +194,13 @@ class AgentPluginsAdapter(BaseAdapter):
             servers[str(key)] = converted
         return servers, skipped
 
-    def _validate_skills(self, target: Path) -> list[str]:
+    def _validate_skills(self, name: str, target: Path) -> list[str]:
         skills = target / "skills"
         if not skills.exists():
             return []
         if not skills.is_dir():
             return [f"{skills}: skills must be a directory"]
+        allowed = self._allowed_skill_names(name)
         errors: list[str] = []
         for child in sorted(skills.iterdir()):
             if not child.is_dir():
@@ -212,6 +212,16 @@ class AgentPluginsAdapter(BaseAdapter):
                 continue
             if not SKILL_NAME_RE.fullmatch(child.name):
                 errors.append(f"{child}: directory name is not a skill name")
+            if child.name.startswith("rule-"):
+                errors.append(
+                    f"{child}: rule-folded skill is forbidden; "
+                    "author rules as source skills"
+                )
+            if child.name not in allowed:
+                errors.append(
+                    f"{child}: skill is not from plugins/{name}/skills or commands; "
+                    "do not project rules into skills"
+                )
             meta, _body = parse_frontmatter(skill_file.read_text(encoding="utf-8"))
             declared = str(meta.get("name") or "").strip().strip("\"'")
             if declared and declared != child.name:
@@ -219,6 +229,41 @@ class AgentPluginsAdapter(BaseAdapter):
                     f"{skill_file}: name {declared!r} != dir {child.name}"
                 )
         return errors
+
+    def _allowed_skill_names(self, name: str) -> set[str]:
+        allowed: set[str] = set()
+        source = plugin_source_dir(name)
+        skills = source / "skills"
+        if skills.is_dir():
+            for skill_file in skills.rglob("SKILL.md"):
+                if "node_modules" in skill_file.parts:
+                    continue
+                meta, _body = parse_frontmatter(
+                    skill_file.read_text(encoding="utf-8")
+                )
+                declared = str(
+                    meta.get("name") or skill_file.parent.name
+                ).strip().strip("\"'")
+                skill_name = (
+                    declared
+                    if SKILL_NAME_RE.fullmatch(declared)
+                    else _skill_name(declared)
+                )
+                allowed.add(skill_name)
+        commands = source / "commands"
+        if commands.is_dir():
+            for path in commands.glob("*.md"):
+                meta, _body = parse_frontmatter(path.read_text(encoding="utf-8"))
+                declared = str(meta.get("name") or path.stem).strip().strip("\"'")
+                skill_name = (
+                    declared
+                    if SKILL_NAME_RE.fullmatch(declared)
+                    else _skill_name(declared)
+                )
+                if skill_name in allowed:
+                    skill_name = _skill_name(f"command-{path.stem}")
+                allowed.add(skill_name)
+        return allowed
 
     def _validate_mcp(self, name: str, target: Path) -> list[str]:
         servers, skipped = self._portable_mcp(name)
@@ -280,46 +325,6 @@ class AgentPluginsAdapter(BaseAdapter):
         shutil.rmtree(skills)
         staging.rename(skills)
 
-    def _project_rules_as_skills(self, name: str, target: Path) -> None:
-        source = plugin_source_dir(name) / "rules"
-        if not source.is_dir():
-            return
-        skills_root = target / "skills"
-        skills_root.mkdir(parents=True, exist_ok=True)
-        for path in sorted(iter_files(source)):
-            if path.suffix.lower() not in {".mdc", ".md"}:
-                continue
-            content = path.read_text(encoding="utf-8")
-            meta, body = parse_frontmatter(content)
-            skill_name = _skill_name(path.stem)
-            dest_dir = skills_root / skill_name
-            if dest_dir.exists():
-                skill_name = _skill_name(f"rule-{skill_name}")
-                dest_dir = skills_root / skill_name
-            dest_dir.mkdir(parents=True, exist_ok=True)
-            description = (
-                meta.get("description")
-                or f"Coding rule projected from Cursor rules/{path.name}"
-            )
-            always = str(meta.get("alwaysApply", "")).lower() in {"true", "yes", "1"}
-            globs = str(meta.get("globs") or "").strip()
-            when = []
-            if always:
-                when.append("Apply whenever relevant in this session.")
-            if globs:
-                when.append(f"Prefer when working on files matching: {globs}")
-            if not when:
-                when.append("Use when the task matches this rule's domain.")
-            full_description = f"{description}. {' '.join(when)}"
-            skill_body = (
-                "---\n"
-                f"name: {skill_name}\n"
-                f"description: {json.dumps(full_description, ensure_ascii=False)}\n"
-                "---\n\n"
-                f"{body.lstrip()}"
-            )
-            (dest_dir / "SKILL.md").write_text(skill_body, encoding="utf-8")
-
     def _project_commands_as_skills(self, name: str, target: Path) -> None:
         source = plugin_source_dir(name) / "commands"
         if not source.is_dir():
@@ -354,7 +359,8 @@ class AgentPluginsAdapter(BaseAdapter):
             "`python3 packaging/cli.py sync --agent agent-plugins`。见仓库根 `AGENTS.md`。\n\n"
             "符合 [Agent Plugins 1.0](https://agent-plugins.org/specification)："
             "每个插件根目录是 `plugin.json`，组件只有 `skills/` 与可选 `mcp.json`。\n"
-            "Cursor `rules/` 与 `commands/` 投影为 skills。\n\n"
+            "源 `skills/` 原样复制；Cursor `commands/` 投影为 skills。"
+            "规则已在源端写成 skill，不再从 `rules/` 折入。\n\n"
             "```bash\n"
             "python3 packaging/cli.py pack --agent agent-plugins --plugin <name>\n"
             "```\n\n"

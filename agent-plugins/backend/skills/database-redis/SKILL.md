@@ -1,6 +1,9 @@
 ---
 name: database-redis
-description: "Redis 使用规范（key 设计、bigkey、过期、命令、缓存一致性）. Prefer when working on files matching: **/*.go"
+description: >-
+  Redis key 设计、TTL、bigkey、禁用 KEYS、缓存一致性与客户端鉴权约定。在编写或审查缓存/Redis 代码，或用户提到 Redis、TTL、bigkey、缓存穿透、KEYS 命令时启用。
+globs: "**/*.go"
+alwaysApply: false
 ---
 
 # Redis 使用规范

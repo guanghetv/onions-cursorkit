@@ -3,13 +3,14 @@
   "source": "plugins/fe-specflow",
   "files": {
     "plugins/fe-specflow/skills/design-to-opsx/SKILL.md": "dcebb4fa839105a03633903a84612167e9cacf1cff0b4d82af65a8924f7c1a2b",
-    "plugins/fe-specflow/skills/dev-workflow/SKILL.md": "fd3fd4dedf62a1e917def01d85bd21e7665c70b14d99324488f0072e8180114a",
+    "plugins/fe-specflow/skills/dev-workflow/SKILL.md": "ac0e5631ca952a2b6b2bebf59db4359d3778517880650d6d66230acfb8f6f31a",
+    "plugins/fe-specflow/skills/dev-workflow/references/always.md": "8401e4344476096e2c910036e2b4c09a3cbff7bfba32fbb82f2393daaec48f50",
     "plugins/fe-specflow/skills/e2e-verify/SKILL.md": "4b4a57a0faf2dbd5740f4a5cf65480ba68937ec54715ea98a1f19bfbc56d2fd3",
     "plugins/fe-specflow/skills/pull-spec/SKILL.md": "ef75ee28a7b4deff6f7665376c6504fa1824afab314bd92967f44d8e7c78d9ba",
     "plugins/fe-specflow/skills/pull-spec/references/workspace-native.md": "70c3a8346e1e3c39a88a8d44e26267722ac6a9eed78ae65b2c14a4596550c949",
     "plugins/fe-specflow/skills/pull-yapi/SKILL.md": "dee0f4546dd2cda3c58c5210a5cd2f479498b4e5c642b2f5e9fad9d0a721ea6e",
     "plugins/fe-specflow/skills/re-check/SKILL.md": "9831d21b8c6839d167b3e8e7fdce09fe666022e85413c2ecf9be48dfc37e94a0",
     "plugins/fe-specflow/commands/fe-sdd.md": "44ffc1a7be8461aec8956574c5d9f00597806611ed3cc84b464c5bc22c0dc24f",
-    "plugins/fe-specflow/rules/dev-workflow.mdc": "9af8970175b1e890f72ab122d37ff1c096c3638cb434b94c2c0034b28ae41989"
+    "plugins/fe-specflow/rules/dev-workflow.mdc": "5b05e88edb83096f6b7c0aa489b3f13cb9b6dab7adfa607dfbb0b70b51c50c22"
   }
 }

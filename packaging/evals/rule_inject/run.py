@@ -3,6 +3,7 @@
 
 判定依据是钩子写下的 ONION_RULES_TRACE，不是模型回复。
 CLI 不在 PATH 中时记 skipped；未登录或缺少密钥时记 no-credential。
+规则注入已改为 skill，本评测依赖的 onion-rules.js 不再生成。
 Codex 进程结束但没有 SessionStart trace 时记 hooks-not-executed。
 这些都不是 pass。默认 skipped 与 no-credential 退出码为 0。
 加上 --require 后，它们和评测失败一样退出码为 2。

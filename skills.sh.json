@@ -1,0 +1,18 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "paths": [
+    "./plugins/backend/skills",
+    "./plugins/be-specflow/skills",
+    "./plugins/common/skills",
+    "./plugins/fe-figma-flow/skills",
+    "./plugins/fe-onion-stack/skills",
+    "./plugins/fe-specflow/skills",
+    "./plugins/frontend/skills",
+    "./plugins/go-cutover-suite/skills",
+    "./plugins/native/Android/skills",
+    "./plugins/native/Harmony/skills",
+    "./plugins/native/iOS/skills",
+    "./plugins/onion-sdd/skills",
+    "./plugins/workspace-specflow/skills"
+  ]
+}

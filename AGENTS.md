@@ -22,22 +22,26 @@ Managed by Trellis. Edits outside this block are preserved; edits inside may be 
 
 # 多 Agent 插件：单源 + 生成物入库
 
-本仓库只通过插件市场分发，不提供把 rules/skills/commands 拷进目标项目的安装脚本。
+本仓库以插件市场分发完整插件（skills、Cursor 生成的 rules、commands、MCP）。另外可用通用 skill 安装：
 
-业务正文只有一份：`plugins/<name>/`。Claude / Pi / OpenCode / Gemini / Agent Plugins 的目录是投影生成物，已提交进仓库，但**禁止手改**。
+```bash
+npx skills add https://gitlab.yc345.tv/backend/cursorkit.git --skill <name>
+```
+
+`npx skills add` 只得到按需 skill，没有 Cursor `alwaysApply`。Cursor marketplace 安装后由生成的 `rules/*.mdc` 常驻注入。Claude / Pi / Gemini / OpenCode / Agent Plugins 只分发 skills，不再用 hooks 注入规则。不提供自写的「拷进目标项目」安装器。
+
+业务正文在 `plugins/<name>/skills/`（以及 `commands/`、`mcp.json`）。带 `alwaysApply`、`globs` 或 `ruleBody` 的 skill 由 `packaging sync` 生成 `plugins/**/rules/*.mdc` 与根目录 `skills.sh.json`。Claude / Pi / OpenCode / Gemini / Agent Plugins 的投影目录已提交进仓库，但**禁止手改**。
 
 **Codex 不单独投影**：可加载 `agent-plugins/<name>/`（[Agent Plugins 1.0](https://agent-plugins.org/specification)），也可导入根级 `.claude-plugin/marketplace.json`。
 
 | 可以改 | 禁止手改（只由 packaging 生成） |
 |--------|--------------------------------|
-| `plugins/**` | `claude-plugins/**` |
-| `packaging/**`（投影规则） | `pi-plugins/**` |
-| `.cursor-plugin/marketplace.json`（Cursor 市场条目） | `opencode-plugins/**` |
-| | `gemini-plugins/**` |
-| | `agent-plugins/**` |
+| `plugins/**/skills/**`、`commands/`、`mcp.json`、各插件 `.cursor-plugin/` | `plugins/**/rules/*.mdc` |
+| `packaging/**`（投影规则） | `skills.sh.json` |
+| `.cursor-plugin/marketplace.json`（Cursor 市场条目） | `claude-plugins/**`、`pi-plugins/**`、`opencode-plugins/**`、`gemini-plugins/**`、`agent-plugins/**` |
 | | `.claude-plugin/marketplace.json`（由 sync 重写） |
 
-改完 `plugins/` 后必须：
+改完 skill / command / mcp 后必须：
 
 ```bash
 python3 packaging/cli.py sync --plugin <name>
@@ -46,6 +50,6 @@ python3 packaging/cli.py check --plugin <name>
 
 全量：`python3 packaging/cli.py sync --all && python3 packaging/cli.py check --all`。
 
-端差异（Claude / Gemini hooks、OpenCode `plugins/onion-rules`、Pi `extensions/onion-rules.js`、Agent Plugins rules→skills、MCP `type`、Gemini TOML、Agent Plugins 1.0 清单）只写在 `packaging/adapters/`，不要在生成目录里打补丁。
+端差异（commands 格式、MCP `type`、Gemini TOML、Agent Plugins 把 commands 折成 skills、Agent Plugins 1.0 清单）只写在 `packaging/adapters/`，不要在生成目录里打补丁。规则已在源端写成 skill。各端只复制 skills，不再投影 hooks。
 
 详见 [docs/multi-agent-plugins.md](docs/multi-agent-plugins.md)。

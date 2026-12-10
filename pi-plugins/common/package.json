@@ -14,9 +14,6 @@
     ],
     "prompts": [
       "./prompts/*.md"
-    ],
-    "extensions": [
-      "./extensions/onion-rules.js"
     ]
   }
 }

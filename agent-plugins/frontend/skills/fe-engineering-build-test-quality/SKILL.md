@@ -1,6 +1,18 @@
 ---
 name: fe-engineering-build-test-quality
-description: "构建、类型检查、测试与代码质量闸门的通用规范。编辑构建配置、测试配置或 CI 时加载。. Prefer when working on files matching: - \"**/vite.config.*\" - \"**/vitest.config.*\" - \"**/playwright.config.*\" - \"**/cypress.config.*\" - \"**/eslint.config.*\" - \"**/.eslintrc*\" - \"**/tsconfig*.json\" - \"**/.github/workflows/**\" - \"**/.gitlab-ci.yml"
+description: >-
+  前端构建、类型检查、测试与代码质量闸门约定。在编辑构建/测试/CI 配置或调整质量门禁，或用户提到 build、vitest、eslint、类型检查、质量闸门时启用。
+globs:
+  - "**/vite.config.*"
+  - "**/vitest.config.*"
+  - "**/playwright.config.*"
+  - "**/cypress.config.*"
+  - "**/eslint.config.*"
+  - "**/.eslintrc*"
+  - "**/tsconfig*.json"
+  - "**/.github/workflows/**"
+  - "**/.gitlab-ci.yml"
+alwaysApply: false
 ---
 
 # 前端工程：构建、测试与质量

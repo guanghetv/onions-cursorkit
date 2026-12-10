@@ -39,7 +39,7 @@ Add only the components you need:
 - `skills/<skill-name>/SKILL.md` (YAML frontmatter required)
 - `agents/*.md` (YAML frontmatter required)
 - `commands/*.(md|mdc|markdown|txt)` (frontmatter recommended)
-- `hooks/hooks.json` and `scripts/*` for automation hooks
+- do not add `hooks/` to inject rules; write the rule as `skills/<skill-name>/SKILL.md`
 - `mcp.json` for MCP server definitions
 - `assets/cursor.png` for marketplace display
 

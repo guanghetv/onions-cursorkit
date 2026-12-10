@@ -1,6 +1,8 @@
 ---
 name: fe-engineering-baseline
-description: "前端工程化总则：技术栈以 frontend-tech-stack-skill 为准；与 fe-engineering-* 分项规则配合使用。. Apply whenever relevant in this session."
+description: >-
+  前端工程化总则：技术选型以 frontend-tech-stack-skill 为准，未覆盖场景须询问；与 fe-engineering-* 分项配合。在前端选型、工程基线讨论，或用户提到技术栈、工程化总则、frontend-tech-stack 时启用。
+alwaysApply: true
 ---
 
 # 前端工程化总则（常驻）

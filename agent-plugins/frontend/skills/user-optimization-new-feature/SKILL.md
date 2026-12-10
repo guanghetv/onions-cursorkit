@@ -1,6 +1,9 @@
 ---
 name: user-optimization-new-feature
-description: "| 在新建页面/组件/功能时主动应用的性能预防清单。 当用户表达「新增/新建/加一个/实现/搭建/做一个 XX 页面/组件/功能/弹窗/列表/详情页」 或类似新功能意图时，在写代码前加载本规则，按映射表显式调用 user-optimization/ 下对应 skill 进行预防性设计。. Prefer when working on files matching: **/*.{vue,ts,tsx,jsx}"
+description: >-
+  新建页面/组件/功能前的性能预防清单，并映射调用 user-optimization 下对应 skill。在用户说新增/新建/加一个/实现/搭建页面组件功能弹窗列表详情时，写代码前启用。
+globs: "**/*.{vue,ts,tsx,jsx}"
+alwaysApply: false
 ---
 
 # 新建功能性能预防清单

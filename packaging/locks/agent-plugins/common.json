@@ -8,13 +8,16 @@
     "plugins/common/skills/aicr-local/references/frontend_standard.md": "cba6490c806a4b09f4c97d3d7db09e5c40c92d859cbd87fdfe3cd5eb29110153",
     "plugins/common/skills/aicr-local/references/review_guidance.md": "c77eba8a53e1d807c1614f7ac39de8d5b690cee649463f195f835d8588c823e3",
     "plugins/common/skills/aicr-local/references/troubleshooting.md": "ef73d1421881a30f8f2c4ca805bd5b17c44d87f6c1967eb2506a7a0b476d16bb",
+    "plugins/common/skills/baseline-branch-hygiene/SKILL.md": "4d49c5d8f15e74c221ef27f414fe0fc9b8571b9d5b860c31ddfb9fd619a4e859",
     "plugins/common/skills/create-feature-branch/SKILL.md": "f4a7a1f96e1825138f6de4557763e2135bbbbd68f7df599af6e97126b094ff42",
     "plugins/common/skills/create-feature-branch/references/DETAILED_STEPS.md": "de6d3af2262bb401858b34cb4433699066c6d8bc23f645af2b3b3034651fb5ad",
     "plugins/common/skills/create-feature-branch/references/EXAMPLES.md": "f69e503f671fee10d3804929d0e16bd75212acfd0fd68448ca1cd751b1eef4d8",
     "plugins/common/skills/create-feature-branch/references/TROUBLESHOOTING.md": "84bcad2691a4d7e306c782ffffae73f405711b5404325e03c3ff6d2a5e9fb85f",
+    "plugins/common/skills/doc-writing-zh/SKILL.md": "037555e5dcee86cac21bc1f83ce99378f2d5f5920506707b3f15c051a5c5382c",
     "plugins/common/commands/cr.md": "3f3df92918df94fbd0f0d14f56802c0da3f77aed65f07eb1ad0805c776bb7f08",
-    "plugins/common/rules/baseline-branch-hygiene.mdc": "548bdb0ebffdc04aa09c5da506725961b51a539ce81ca66a1c3bd80c9f6329a0",
-    "plugins/common/rules/doc-writing-zh.mdc": "1bcd753230a5a205e86459c9c900429a59e6b92e91ca3eb3df5ca23740cdf182",
-    "plugins/common/assets/common.png": "6abe48d080cc39fc6e9f6228fa2270f9ec242e567b5b0fe625cc670dc5634ea5"
+    "plugins/common/rules/baseline-branch-hygiene.mdc": "9b2f4944935ed838ee0315d1af8eeab694cf237166aac68fffa99fe6a8fe6c1a",
+    "plugins/common/rules/doc-writing-zh.mdc": "f6f95e90f0ff4a0d02cb000a795a8ef75a6e0d2cb75763990a0d88866ac0da65",
+    "plugins/common/assets/common.png": "6abe48d080cc39fc6e9f6228fa2270f9ec242e567b5b0fe625cc670dc5634ea5",
+    "plugins/common/mcp.json": "ead6bed03e5ba96009a41f185f3a8d05d90e5ea6c31e6c8f72a413258f33f6c6"
   }
 }

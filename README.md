@@ -6,34 +6,35 @@
 https://gitlab.yc345.tv/backend/cursorkit
 ```
 
-业务正文只在 `plugins/<name>/`：`skills/`、`commands/`、`rules/`。`packaging/` 把它投影成各 Agent 能安装的目录，生成物入库，禁止手改生成目录。安装优先走上述远端仓库；本仓检出只用于维护或本地调试。
+业务正文在 `plugins/<name>/skills/`（以及 `commands/`、`mcp.json`）。带 `alwaysApply` / `globs` / `ruleBody` 的 skill 经 `packaging sync` 生成 `rules/*.mdc` 与根目录 `skills.sh.json`。投影目录入库，禁止手改。安装优先走上述远端仓库；本仓检出只用于维护或本地调试。
 
 各端装到的内容：
 
 | 端 | 目录 | skills | commands | rules |
 | --- | --- | --- | --- | --- |
-| Cursor | `plugins/<name>/` | `skills/` | `commands/` | `rules/*.mdc`，由 Cursor 直接加载 |
-| Claude Code | `claude-plugins/<name>/` | `skills/` | `commands/*.md` | `hooks/` + `scripts/onion-rules.js`。插件启用后按 Cursor 条件注入 |
-| Gemini CLI | `gemini-plugins/<name>/` | `skills/` | `commands/*.toml` | `hooks/` + `scripts/onion-rules.js`。扩展启用后按 Cursor 条件注入 |
-| OpenCode | `opencode-plugins/<name>/` | `skills/` | `commands/*.md` | `plugins/onion-rules`。在 `opencode.json` 的 `plugins` 里引用后按 Cursor 条件注入 |
-| Pi | `pi-plugins/<name>/` | `skills/` | `prompts/*.md` | `extensions/onion-rules.js`。`pi install` 后按 Cursor 条件注入 |
-| Codex | `claude-plugins/<name>/` | `skills/` | `commands/*.md` | 与 Claude Code 相同：`hooks/` + `scripts/onion-rules.js` |
-| Agent Plugins | `agent-plugins/<name>/` | `skills/` | 收进 `skills/` | 收进 `skills/`（v1 无 hooks，无法按路径门控） |
+| Cursor | `plugins/<name>/` | `skills/` | `commands/` | 由 skill 生成的 `rules/*.mdc` |
+| Claude Code | `claude-plugins/<name>/` | `skills/` | `commands/*.md` | 源 skills，不投影 hooks |
+| Gemini CLI | `gemini-plugins/<name>/` | `skills/` | `commands/*.toml` | 源 skills，不投影 hooks |
+| OpenCode | `opencode-plugins/<name>/` | `skills/` | `commands/*.md` | 源 skills，不投影 hooks |
+| Pi | `pi-plugins/<name>/` | `skills/` | `prompts/*.md` | 源 skills，不投影 hooks |
+| Codex | `claude-plugins/<name>/` 或 `agent-plugins/<name>/` | `skills/` | commands 折进 skills（Agent Plugins）或与 Claude 相同 | 源 skills |
+| Agent Plugins | `agent-plugins/<name>/` | `skills/`（含源 skills；commands 折入） | 收进 `skills/` | 源 skills |
 
-Claude / Gemini / OpenCode / Pi / Codex 共用同一套语义：`alwaysApply: true` 在会话开始进入上下文；其余规则在读写文件路径命中 Cursor `globs` 时注入。Agent Plugins 1.0 只有 skills 与 MCP，rules 仍折进 skills。
 
 ## 仓库结构
 
 | 路径 | 说明 |
 | --- | --- |
-| `plugins/<name>/` | 唯一正文：`rules/`、`skills/`、`commands/`、`assets/` 与 `.cursor-plugin/plugin.json` |
+| `plugins/<name>/skills/` | 手改正文；规则类 skill 带 `alwaysApply` / `globs` / `ruleBody` |
+| `plugins/<name>/rules/` | 由 sync 生成的 Cursor rules，禁止手改 |
+| `skills.sh.json` | 由 sync 生成，供 `npx skills add` 发现 skill |
 | `.cursor-plugin/marketplace.json` | Cursor 市场清单（`pluginRoot: plugins`） |
 | `.cursor/` | 本仓库自己的编辑器配置，不是插件市场 |
 | `.agents/` | Trellis 技能，不是 Agent Plugins 包 |
 | `.claude-plugin/marketplace.json` | 唯一的 Claude Code 市场清单，指向 `claude-plugins/<name>/` |
 | `claude-plugins/` 等 | Claude / Pi / OpenCode / Gemini 投影（入库，禁止手改） |
 | `agent-plugins/<name>/` | 一个可安装的 [Agent Plugins 1.0](https://agent-plugins.org/specification) 插件：根上 `plugin.json`，组件是 `skills/` 与可选 `mcp.json` |
-| `packaging/` | 投影规则与源锁 `packaging/locks/<agent>/<plugin>.json`；改源后须 `sync` / `check` |
+| `packaging/` | 投影规则、skill→rule 生成与源锁；改源后须 `sync` / `check` |
 | `docs/add-a-plugin.md` | 新增插件步骤 |
 | `docs/multi-agent-plugins.md` | 多 Agent 投影与维护契约 |
 | `scripts/validate-template.mjs` | Cursor 插件与市场校验 |
@@ -68,6 +69,18 @@ python3 packaging/cli.py check --plugin <name>
 git clone https://gitlab.yc345.tv/backend/cursorkit.git
 cd cursorkit
 ```
+
+### 通过SKILL方式
+
+本机已克隆仓库时，可以按目录安装：
+
+```bash
+npx skills add ./plugins/backend/skills --all -y
+npx skills add ./plugins/common/skills --all -y
+```
+
+`--all` 安装来源里的全部 skill。来源是整个 `cursorkit` 仓库时，会连同 `frontend`、`onion-sdd` 等一起装上。
+
 
 ### Cursor
 
@@ -109,7 +122,7 @@ claude --plugin-dir ./claude-plugins/backend
 claude plugin validate ./claude-plugins/backend
 ```
 
-安装后 skills、commands 与 hooks 由插件加载。有 rules 的包含 `hooks/hooks.json` 与 `scripts/onion-rules.js`：`SessionStart` 注入 `alwaysApply: true` 的规则；`PostToolUse` 在 `Read` / `Edit` / `Write` / `Bash` 命中 `globs` 时注入其余规则。`Bash` 与 `apply_patch` 从 `command` 里解析路径。启用插件即可分发，不必再拷 `.claude/rules`。
+安装后加载 `skills/` 与 `commands/`。规则正文在对应 skill 里，由 description 决定是否启用。
 
 ### Gemini CLI
 
@@ -128,11 +141,11 @@ gemini extensions install ./cursorkit/gemini-plugins/backend
 
 这样就够了。
 
-扩展启用后加载 `skills/`、`commands/*.toml`，以及 `hooks/hooks.json`。有 rules 时：`SessionStart` 注入始终生效的规则；`AfterTool` 在 `read_file` / `write_file` / `replace` 命中 `globs` 时注入其余规则。
+扩展启用后加载 `skills/` 与 `commands/*.toml`。规则正文在对应 skill 里。
 
 ### OpenCode
 
-克隆远端后，在使用方项目的 `opencode.json` 或 `opencode.jsonc` 里挂上 skills 与规则插件。路径相对该配置文件所在目录，也可以写绝对路径。
+克隆远端后，在使用方项目的 `opencode.json` 或 `opencode.jsonc` 里挂上 skills。路径相对该配置文件所在目录，也可以写绝对路径。
 
 ```bash
 git clone https://gitlab.yc345.tv/backend/cursorkit.git
@@ -141,15 +154,14 @@ git clone https://gitlab.yc345.tv/backend/cursorkit.git
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": ["/abs/path/cursorkit/opencode-plugins/backend/skills"],
-  "plugins": ["/abs/path/cursorkit/opencode-plugins/backend/plugins/onion-rules"]
+  "skills": ["/abs/path/cursorkit/opencode-plugins/backend/skills"]
 }
 ```
 
 跟 Agent 说：
 
 ```text
-克隆 https://gitlab.yc345.tv/backend/cursorkit.git，在项目 opencode.json 里把 skills 指到 opencode-plugins/backend/skills，把 plugins 指到 opencode-plugins/backend/plugins/onion-rules，安装 backend 插件。
+克隆 https://gitlab.yc345.tv/backend/cursorkit.git，在项目 opencode.json 里把 skills 指到 opencode-plugins/backend/skills，安装 backend 插件。
 ```
 
 这样就够了。
@@ -161,11 +173,11 @@ mkdir -p .opencode/commands
 cp /abs/path/cursorkit/opencode-plugins/common/commands/*.md .opencode/commands/
 ```
 
-若直接把 `opencode-plugins/<name>/` 当作 OpenCode 的工作目录，同目录的 `opencode.json` 会用 `plugins: ["./plugins/onion-rules"]` 加载规则注入插件。
+规则与其他 skills 一样放在 `skills/`，不再单独挂规则插件。
 
 ### Pi
 
-克隆远端后用本地包路径安装。`pi install` 读取 `package.json` 里的 `pi.skills`、`pi.prompts` 与 `pi.extensions`。有 commands 的插件才会写入 `pi.prompts`，例如 `onion-sdd`。有 rules 的插件写入 `pi.extensions`，指向 `extensions/onion-rules.js`。个人安装写到 `~/.pi/agent/settings.json`；加 `--local` 则写到当前项目的 `.pi/settings.json`（项目需已信任）。
+克隆远端后用本地包路径安装。`pi install` 读取 `package.json` 里的 `pi.skills` 与 `pi.prompts`。有 commands 的插件才会写入 `pi.prompts`，例如 `onion-sdd`。规则在 `skills/` 里。个人安装写到 `~/.pi/agent/settings.json`；加 `--local` 则写到当前项目的 `.pi/settings.json`（项目需已信任）。
 
 ```bash
 git clone https://gitlab.yc345.tv/backend/cursorkit.git
@@ -181,7 +193,7 @@ pi install ./cursorkit/pi-plugins/backend --local
 
 这样就够了。
 
-`alwaysApply: true` 的规则在每次 `before_agent_start` 追加到 system prompt。其余规则在会话里 `read`、`edit` 或 `write` 的路径命中 Cursor `globs` 时注入，并留在该会话中。`backend` 里 `security-compliance` 始终注入；`go-coding-style` 只在 `**/*.go` 被读写时注入。
+规则 skill 与其他 skill 一样，由 description 决定是否启用。
 
 ### Agent Plugins
 
@@ -212,7 +224,7 @@ python3 packaging/cli.py pack --agent agent-plugins --plugin backend
 
 ### Codex
 
-Codex 没有单独的 `codex-plugins/`。只使用 Claude Code 插件兼容方式：加载仓库根 `.claude-plugin/marketplace.json`，安装 `claude-plugins/<name>/`。规则由插件 hooks 注入，语义与 Claude Code 一节相同。
+Codex 没有单独的 `codex-plugins/`。只使用 Claude Code 插件兼容方式：加载仓库根 `.claude-plugin/marketplace.json`，安装 `claude-plugins/<name>/`。规则在 `skills/` 里，语义与 Claude Code 一节相同。
 
 ```bash
 codex plugin marketplace add https://gitlab.yc345.tv/backend/cursorkit.git

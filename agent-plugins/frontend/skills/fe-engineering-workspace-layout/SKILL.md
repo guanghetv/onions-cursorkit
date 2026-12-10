@@ -1,6 +1,13 @@
 ---
 name: fe-engineering-workspace-layout
-description: "单仓库前端工程的目录与模块边界约定。编辑应用源码、入口 HTML、各包 package.json 或静态资源目录时加载；与 Monorepo 叠加时请同时参考 fe-engineering-monorepo。. Prefer when working on files matching: - \"**/package.json\" - \"**/index.html\" - \"**/src/**\" - \"**/public/**"
+description: >-
+  单仓前端目录与模块边界约定。在调整应用源码目录、入口 HTML、包结构或静态资源布局，或用户提到目录结构、模块边界、工程布局时启用。
+globs:
+  - "**/package.json"
+  - "**/index.html"
+  - "**/src/**"
+  - "**/public/**"
+alwaysApply: false
 ---
 
 # 前端工程：工作区与目录结构（单仓库为主）

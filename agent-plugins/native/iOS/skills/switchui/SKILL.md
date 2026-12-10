@@ -1,6 +1,9 @@
 ---
 name: switchui
-description: "Coding rule projected from Cursor rules/switchui.mdc. Prefer when working on files matching: *.swift"
+description: >-
+  iOS 页面布局只用 SwitchUI，不用 SwiftUI；UI 集中在声明式树，参考样板与 document。在新建或改写 iOS 页面/Swift UI，或用户提到 SwitchUI、SwiftUI、页面布局时启用。
+globs: "*.swift"
+alwaysApply: false
 ---
 
 - 使用 swift 5.0的语法
