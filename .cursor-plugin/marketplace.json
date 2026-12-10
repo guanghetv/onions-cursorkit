@@ -9,6 +9,28 @@
     "version": "0.1.0",
     "pluginRoot": "plugins"
   },
+  "variables": {
+    "type": "object",
+    "properties": {
+      "CONTEXT_FORGE_TOKEN": {
+        "type": "string",
+        "title": "Context Forge token"
+      },
+      "ARCHERY_USERNAME": {
+        "type": "string",
+        "title": "Archery username"
+      },
+      "ARCHERY_PASSWORD": {
+        "type": "string",
+        "title": "Archery password"
+      }
+    },
+    "required": [
+      "CONTEXT_FORGE_TOKEN",
+      "ARCHERY_USERNAME",
+      "ARCHERY_PASSWORD"
+    ]
+  },
   "plugins": [
     {
       "name": "backend",
