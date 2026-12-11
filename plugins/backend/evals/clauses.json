@@ -1,7 +1,7 @@
 [
   {
     "rule": "database-pg.mdc",
-    "line": 21,
+    "line": 27,
     "text": "- 【强制】每张表必须有主键",
     "status": "covered",
     "cases": [
@@ -10,7 +10,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 22,
+    "line": 28,
     "text": "- 【强制】字符编码必须为 UTF8",
     "status": "covered",
     "cases": [
@@ -19,14 +19,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 23,
-    "text": "- 【强制】作为查询条件（WHERE）或排序（ORDER BY）的字段，结合执行计划，对大数据量、高频查询中起主要过滤/排序作用的列（组合）应有合适索引",
-    "status": "untestable",
-    "reason": "是否该建索引取决于执行计划和数据量，单次生成看不出对错。"
-  },
-  {
-    "rule": "database-pg.mdc",
-    "line": 24,
+    "line": 30,
     "text": "- 【强制】唯一列或组合唯一列必须添加数据库层面的唯一约束（不得只靠应用层保证）",
     "status": "covered",
     "cases": [
@@ -35,7 +28,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 25,
+    "line": 31,
     "text": "- 【强制】语义上无零值/空值区分的字段必须添加 NOT NULL 约束",
     "status": "covered",
     "cases": [
@@ -44,7 +37,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 26,
+    "line": 32,
     "text": "- 【强制】有默认值的列必须添加 DEFAULT 子句",
     "status": "covered",
     "cases": [
@@ -53,7 +46,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 40,
+    "line": 46,
     "text": "- 【强制】主键不要使用smallint / smallserial（int2/serial2），integer / serial（int、int4/serial4）类型",
     "status": "covered",
     "cases": [
@@ -62,7 +55,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 43,
+    "line": 49,
     "text": "- 【强制】为对象添加注释（COMMENT），对象变更时同步更新注释",
     "status": "covered",
     "cases": [
@@ -71,14 +64,7 @@
   },
   {
     "rule": "database-pg.mdc",
-    "line": 48,
-    "text": "- 【强制】禁止在 archery SQL 平台修改或删除索引，必须给运维提工单，使用 `CONCURRENTLY` 方式夜间执行",
-    "status": "untestable",
-    "reason": "约束的是 archery 平台操作流程，不是一次代码生成。"
-  },
-  {
-    "rule": "database-pg.mdc",
-    "line": 63,
+    "line": 69,
     "text": "- 【强制】事务内禁止长时间等待，开启后尽快提交/回滚，优先使用 ORM 框架事务管理",
     "status": "covered",
     "cases": [
@@ -87,21 +73,21 @@
   },
   {
     "rule": "database-redis.mdc",
-    "line": 15,
+    "line": 18,
     "text": "- 【强制】key 不能包含特殊字符（空格、换行、单双引号、转义字符）",
     "status": "untestable",
     "reason": "特殊字符是否出现取决于运行时输入，源码正则判不准。"
   },
   {
     "rule": "database-redis.mdc",
-    "line": 19,
-    "text": "- 【强制】禁止 bigkey：string 类型 ≤ 10KB；hash/list/set/zset 元素数 ≤ 5000",
+    "line": 22,
+    "text": "- 【强制】业务代码单次写入 hash/list/set/zset 的元素数 ≤ 500；更大批量必须分页或渐进写入",
     "status": "untestable",
-    "reason": "10KB / 5000 元素是运行时体积，源码里看不到。"
+    "reason": "单次写入 ≤ 500 可以用生成对照测，但当前 cases.json 没有这条题目，本轮不补题。运行时 10KB/5000 已改为推荐。"
   },
   {
     "rule": "database-redis.mdc",
-    "line": 20,
+    "line": 24,
     "text": "- 【强制】删除大 key 使用渐进式删除（`HSCAN`/`SSCAN`/`ZSCAN`），禁止直接 `DEL`",
     "status": "covered",
     "cases": [
@@ -110,8 +96,8 @@
   },
   {
     "rule": "database-redis.mdc",
-    "line": 26,
-    "text": "- 【强制】所有 key 必须设置过期时间（`EXPIRE`），Redis 不是垃圾桶",
+    "line": 52,
+    "text": "- 【强制】写入 key 时必须带过期时间：`Set(..., ttl)`、`SetEX`，或 `Set` 后再 `Expire`；`ttl` 必须大于 0。Redis 不是垃圾桶",
     "status": "covered",
     "cases": [
       "redis-must-ttl"
@@ -119,7 +105,7 @@
   },
   {
     "rule": "database-redis.mdc",
-    "line": 31,
+    "line": 66,
     "text": "- 【强制】生产环境禁止使用 `KEYS`、`FLUSHALL`、`FLUSHDB`；遍历使用 `SCAN`/`HSCAN`/`SSCAN`/`ZSCAN`",
     "status": "covered",
     "cases": [
@@ -128,7 +114,7 @@
   },
   {
     "rule": "database-redis.mdc",
-    "line": 53,
+    "line": 88,
     "text": "- 【强制】设置合理的密码认证，必要时使用 SSL",
     "status": "covered",
     "cases": [
@@ -137,8 +123,8 @@
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 39,
-    "text": "- 【强制】新 Go 服务必须使用洋葱统一日志中间件（`go-logger`）",
+    "line": 46,
+    "text": "- 【强制】新 Go 服务必须使用洋葱统一日志中间件（[go-logger](https://gitlab.yc345.tv/backend/go-logger)）",
     "status": "covered",
     "cases": [
       "eng-go-logger"
@@ -146,7 +132,7 @@
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 43,
+    "line": 50,
     "text": "- 【强制】使用 OpenTelemetry 作为链路追踪协议，禁止引入其他链路追踪框架",
     "status": "covered",
     "cases": [
@@ -155,7 +141,7 @@
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 44,
+    "line": 51,
     "text": "- 【强制】新服务必须接入 opentelemetry 链路；老服务陆续迁移",
     "status": "covered",
     "cases": [
@@ -164,29 +150,29 @@
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 45,
-    "text": "- 【强制】`go-logger` 日志库必须升级到最新版本（打通链路日志）",
+    "line": 52,
+    "text": "- 【强制】`go-logger`（[go-logger](https://gitlab.yc345.tv/backend/go-logger)）必须使用该仓库当前最新发布版本，打通链路日志；规则不写死版本号，新增或升级依赖时取最新 tag / release",
     "status": "untestable",
-    "reason": "规则只写「升级到最新」，没有可判定的版本号。"
+    "reason": "规则明确不写死版本号，只要求取当前最新 tag，单次生成无法判定对错。"
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 46,
-    "text": "- 【强制】`tracing` 包必须升级到最新版本",
+    "line": 53,
+    "text": "- 【强制】`tracing` 包必须使用其仓库当前最新发布版本；规则不写死版本号，新增或升级依赖时取最新 tag / release",
     "status": "untestable",
-    "reason": "规则只写「升级到最新」，没有可判定的版本号。"
+    "reason": "规则明确不写死版本号，只要求取当前最新 tag，单次生成无法判定对错。"
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 50,
-    "text": "- 【强制】必须使用 gitlab-ci",
+    "line": 57,
+    "text": "- 【强制】仓库根目录必须有 `.gitlab-ci.yml`，且至少声明 `stages` 与一个构建或测试 job",
     "status": "untestable",
-    "reason": "若提示语指定 .gitlab-ci.yaml，测到的是提示语而不是规则。"
+    "reason": "要测到这条必须让提示语去写 CI 文件，测到的是提示语而不是规则注入。"
   },
   {
     "rule": "engineering-conventions.mdc",
-    "line": 56,
-    "text": "以下版本为【强制】约定，升级须通过架构团队确认：",
+    "line": 63,
+    "text": "以下版本为【强制】约定，升级须通过架构团队确认。按当前改动涉及的依赖核对对应行：改 `go.mod` 时核对 Go 版本；引入或升级某依赖时核对该行。未出现在本次改动里的行，不要求一次生成全部体现。",
     "status": "partial",
     "cases": [
       "eng-go-version"
@@ -195,21 +181,7 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 10,
-    "text": "- 【强制】代码保存时必须使用 `gofmt` 和 `goimports` 进行格式化",
-    "status": "untestable",
-    "reason": "gofmt / goimports 是保存时的工具行为，不是生成文本里的一条语句。"
-  },
-  {
-    "rule": "go-coding-style.mdc",
-    "line": 11,
-    "text": "- 【强制】导入分为两组：标准库 / 其他包，由 `goimports` 自动维护，中间保留空行",
-    "status": "untestable",
-    "reason": "导入分组由 goimports 决定，生成结果不稳定。"
-  },
-  {
-    "rule": "go-coding-style.mdc",
-    "line": 34,
+    "line": 36,
     "text": "- 【强制】使用 `MixedCaps` 或 `mixedCaps`，禁止下划线（蛇形命名）",
     "status": "covered",
     "cases": [
@@ -218,28 +190,7 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 42,
-    "text": "- 【强制】包名简短、全部小写，多词不加分隔符",
-    "status": "untestable",
-    "reason": "包名通常由文件路径决定，对照实验分不出规则增量。"
-  },
-  {
-    "rule": "go-coding-style.mdc",
-    "line": 43,
-    "text": "- 【强制】避免与常用局部变量同名（如 `count`、`user`）",
-    "status": "untestable",
-    "reason": "是否与局部变量撞名依赖整包上下文。"
-  },
-  {
-    "rule": "go-coding-style.mdc",
-    "line": 52,
-    "text": "- 【强制】使用类型名的一到两个字母缩写，同类型所有方法保持一致",
-    "status": "untestable",
-    "reason": "接收者缩写是否一致需要对照多个方法的命名风格，正则容易误伤。"
-  },
-  {
-    "rule": "go-coding-style.mdc",
-    "line": 53,
+    "line": 55,
     "text": "- 【强制】类型方法全部使用指针接收者",
     "status": "covered",
     "cases": [
@@ -248,7 +199,7 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 66,
+    "line": 68,
     "text": "- 【强制】按角色而非值命名，使用驼峰，禁止全大写下划线",
     "status": "covered",
     "cases": [
@@ -257,7 +208,7 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 84,
+    "line": 86,
     "text": "- 【强制】同类型多返回值必须命名区分",
     "status": "covered",
     "cases": [
@@ -266,14 +217,14 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 85,
-    "text": "- 【强制】中等以上长度函数不得使用裸 `return`",
+    "line": 87,
+    "text": "- 【强制】函数体 ≥ 20 行时禁止裸 `return`，必须写清返回值；短于 20 行可用裸 `return`",
     "status": "untestable",
-    "reason": "「中等以上长度」没有可执行的长度阈值。"
+    "reason": "阈值已明确为 20 行，但当前 cases.json 没有裸 return 题目，本轮不补题。"
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 103,
+    "line": 111,
     "text": "- 【强制】所有导出名称必须有文档注释，注释第一个词为被注释的名称",
     "status": "covered",
     "cases": [
@@ -282,14 +233,14 @@
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 126,
+    "line": 134,
     "text": "- 【强制】仅在避免命名冲突时使用导入别名；别名遵循包命名规则",
     "status": "untestable",
     "reason": "「仅在冲突时使用别名」是条件句，无冲突时用不用别名都对。"
   },
   {
     "rule": "go-coding-style.mdc",
-    "line": 127,
+    "line": 135,
     "text": "- 【强制】无语义的版本包（如 `v1`）必须重命名包含路径组件",
     "status": "covered",
     "cases": [
@@ -298,7 +249,7 @@
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 11,
+    "line": 13,
     "text": "- 【强制】禁止用 `panic` 做常规错误处理，应返回 `error` 让调用方决定如何处理",
     "status": "covered",
     "cases": [
@@ -307,14 +258,14 @@
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 12,
+    "line": 14,
     "text": "- 【强制】允许 `panic` 的两种情况：",
     "status": "untestable",
     "reason": "这是 panic 的例外清单，不是一条必须生成的写法。"
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 35,
+    "line": 37,
     "text": "- 【强制】`error` 必须是最后一个返回参数",
     "status": "covered",
     "cases": [
@@ -323,8 +274,8 @@
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 42,
-    "text": "- 【强制】返回错误必须使用 `error` 接口类型，不得返回具体结构体指针",
+    "line": 44,
+    "text": "- 【强制】函数签名里的错误返回类型必须是 `error` 接口，不得写成 `*具体错误类型`",
     "status": "covered",
     "cases": [
       "error-return-interface"
@@ -332,7 +283,7 @@
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 52,
+    "line": 54,
     "text": "- 【强制】导出函数必须通过 `err != nil` 判断错误，不得通过返回值是否为 nil 判断",
     "status": "covered",
     "cases": [
@@ -341,7 +292,7 @@
   },
   {
     "rule": "go-error-handling.mdc",
-    "line": 80,
+    "line": 82,
     "text": "- 【强制】判断特定错误类型必须使用 `errors.Is`；转换错误类型必须使用 `errors.As`",
     "status": "covered",
     "cases": [
@@ -351,7 +302,7 @@
   },
   {
     "rule": "go-http-api.mdc",
-    "line": 13,
+    "line": 15,
     "text": "- 【强制】返回的 HTTP 状态码须符合语义，**不得**将所有响应统一为 `200`，再在 body 里用业务 `code` 表示失败。",
     "status": "covered",
     "cases": [
@@ -360,42 +311,21 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 11,
+    "line": 14,
     "text": "- 【强制】优先处理错误/特殊情况后早返回，避免多层嵌套",
     "status": "untestable",
     "reason": "嵌套层数没有稳定的正则判定。"
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 42,
+    "line": 45,
     "text": "- 【强制】变量尽量在最小作用域声明，除非与减少嵌套冲突",
     "status": "untestable",
     "reason": "变量作用域是否最小，正则判不准。"
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 59,
-    "text": "- 【强制】`if` 条件不换行；提取为命名变量后合并为单行",
-    "status": "untestable",
-    "reason": "if 是否换行会被 gofmt 改写。"
-  },
-  {
-    "rule": "go-language-features.mdc",
-    "line": 60,
-    "text": "- 【强制】`switch` 和 `case` 必须在同一行",
-    "status": "untestable",
-    "reason": "switch/case 同行会被 gofmt 改写。"
-  },
-  {
-    "rule": "go-language-features.mdc",
-    "line": 61,
-    "text": "- 【强制】闭合 `}` 与开头 `{` 保持相同缩进层级",
-    "status": "untestable",
-    "reason": "括号缩进会被 gofmt 改写。"
-  },
-  {
-    "rule": "go-language-features.mdc",
-    "line": 76,
+    "line": 81,
     "text": "- 【强制】零值变量使用 `var` 声明，不用 `:=`",
     "status": "covered",
     "cases": [
@@ -404,7 +334,7 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 83,
+    "line": 88,
     "text": "- 【强制】结构体初始化使用字段名，禁止按位置初始化",
     "status": "covered",
     "cases": [
@@ -413,7 +343,7 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 104,
+    "line": 109,
     "text": "- 【强制】map 必须用 `make` 初始化后再写入，禁止向 nil map 赋值",
     "status": "covered",
     "cases": [
@@ -422,7 +352,7 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 128,
+    "line": 133,
     "text": "- 【强制】共享变量的并发访问必须用 `sync.Mutex` 或 channel 保护",
     "status": "covered",
     "cases": [
@@ -431,7 +361,7 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 129,
+    "line": 134,
     "text": "- 【强制】goroutine 必须能通过 `context` 或 channel 退出，禁止裸 goroutine 无法回收",
     "status": "covered",
     "cases": [
@@ -440,7 +370,7 @@
   },
   {
     "rule": "go-language-features.mdc",
-    "line": 157,
+    "line": 162,
     "text": "- 【强制】频繁或循环内拼接字符串使用 `strings.Builder`，禁止在循环中使用 `+`",
     "status": "covered",
     "cases": [
@@ -449,7 +379,7 @@
   },
   {
     "rule": "security-compliance.mdc",
-    "line": 15,
+    "line": 16,
     "text": "- 【强制】用户设备相关参数不得使用可读字段表示，必须使用无语义化、脱敏字段",
     "status": "covered",
     "cases": [
@@ -458,7 +388,7 @@
   },
   {
     "rule": "security-compliance.mdc",
-    "line": 32,
+    "line": 33,
     "text": "- 【强制】个人敏感信息（手机号、身份证等）必须加密存储，禁止数据库明文保存",
     "status": "covered",
     "cases": [
@@ -467,7 +397,7 @@
   },
   {
     "rule": "security-compliance.mdc",
-    "line": 34,
+    "line": 35,
     "text": "- 【强制】已注销用户的信息不得在业务库中明文保存，必须脱敏（编码或加密）",
     "status": "covered",
     "cases": [

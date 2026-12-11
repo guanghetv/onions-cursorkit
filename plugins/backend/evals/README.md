@@ -37,7 +37,7 @@ python3 plugins/backend/evals/run.py grade /tmp/backend-rule-eval
 # 也可：python3 plugins/backend/evals/run.py report /tmp/backend-rule-eval
 ```
 
-`agent` 默认用 4 个子 Agent 并发（`--jobs`）。`--resume` 会跳过日志里已有 `[EXIT] 0` 的对照。成功结束后会自动 `grade` 并生成报告。`agent` 会调用本机 `agent -p --yolo --trust --workspace <沙箱>`；若没有 `agent` 则尝试 `cursor agent`。
+`agent` 默认用 4 个子 Agent 并发（`--jobs`）。`--resume` 会跳过日志里已有 `[EXIT] 0` 的对照。成功结束后会自动 `grade` 并生成报告。`agent` 会调用本机 `agent -p --yolo --trust --model auto --workspace <沙箱>`；若没有 `agent` 则尝试 `cursor agent`。隔离配置里的模型固定为 Auto，不改用户自己的 `cli-config.json`。
 
 每次生成都单独放到仓库外的临时目录，父目录里的 `AGENTS.md`、`CLAUDE.md`、`.cursor/rules` 不会被扫进去。treatment 只带该 case 要测的 `.mdc`，control 不带规则。进程 `HOME`、`CURSOR_CONFIG_DIR`、`CURSOR_DATA_DIR` 指向一份空配置，只保留登录用的 `cli-config.json`，不加载用户插件、skills、`mcp.json` 和已有会话笔记。登录仍用本机钥匙串，空 HOME 里只链了 `Library/Keychains`。工作区不会改 cursorkit 源码。
 

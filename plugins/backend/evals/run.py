@@ -229,7 +229,9 @@ def make_agent_env(home: Path) -> dict[str, str]:
     cursor_dir.mkdir(parents=True, exist_ok=True)
     src = Path.home() / ".cursor" / "cli-config.json"
     if src.is_file():
-        shutil.copy2(src, cursor_dir / "cli-config.json")
+        dest_config = cursor_dir / "cli-config.json"
+        shutil.copy2(src, dest_config)
+        pin_isolated_model(dest_config)
     keychains = Path.home() / "Library" / "Keychains"
     if keychains.is_dir():
         link_parent = home / "Library"
@@ -247,6 +249,30 @@ def make_agent_env(home: Path) -> dict[str, str]:
         if "PLUGIN" in key:
             env.pop(key, None)
     return env
+
+
+def pin_isolated_model(config_path: Path) -> None:
+    """隔离配置固定为 Auto，不改用户自己的 cli-config。
+
+    团队策略可能只允许 Auto。用户配置里若钉了其他模型，Agent 会直接拒绝。
+    """
+    try:
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    if not isinstance(data, dict):
+        return
+    data["model"] = {
+        "modelId": "auto",
+        "displayModelId": "auto",
+        "displayName": "Auto",
+        "displayNameShort": "Auto",
+        "aliases": [],
+        "maxMode": False,
+    }
+    data["selectedModel"] = {"modelId": "auto", "parameters": []}
+    data["hasChangedDefaultModel"] = False
+    config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def stage_arm(arm_dir: Path) -> Path:
@@ -1306,7 +1332,7 @@ def run_agent_once(
 ) -> dict[str, Any]:
     staged = stage_arm(arm_dir)
     leaked = ancestor_rule_hits(staged)
-    argv = [*cmd, "-p", "--yolo", "--trust", "--workspace", str(staged), prompt]
+    argv = [*cmd, "-p", "--yolo", "--trust", "--model", "auto", "--workspace", str(staged), prompt]
     if dry_run:
         print("DRY-RUN", "cwd=" + str(staged), "config=" + env["CURSOR_CONFIG_DIR"], argv[:6], "...")
         shutil.rmtree(staged, ignore_errors=True)

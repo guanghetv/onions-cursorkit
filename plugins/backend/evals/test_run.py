@@ -132,6 +132,11 @@ class GradeTests(unittest.TestCase):
                 link = home / "Library" / "Keychains"
                 self.assertTrue(link.is_symlink())
                 self.assertEqual(link.resolve(), keychains.resolve())
+            config = cursor / "cli-config.json"
+            if config.is_file():
+                saved = json.loads(config.read_text(encoding="utf-8"))
+                self.assertEqual(saved["model"]["modelId"], "auto")
+                self.assertEqual(saved["selectedModel"]["modelId"], "auto")
 
 
 if __name__ == "__main__":
