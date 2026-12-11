@@ -1,8 +1,8 @@
 ---
 name: req-new
 description: >-
-  Use when user mentions: 新需求/创建需求/req-new/初始化需求，
-  或提供需求想法/飞书需求文档链接并想创建需求目录。
+  新建需求、建一个需求、req-new、初始化需求目录时使用。
+  或提供需求想法、飞书需求文档链接并想创建需求目录。
 ---
 
 # /req-new — 初始化需求目录
@@ -62,25 +62,22 @@ description: >-
 
 - `requirements/<中文目录名>/`
 - `metadata.yaml`（`prd.status=pending`，`prd.baseline` 为空；含 `feishu.*` / `consistency.*` 占位；不写 v5/v9 稿次）
-- `prd.md`（`references/templates.md` 的空骨架。标题等于 `name`。概述用用户原话写一段。不预置关键关注、回归范围、Feature List、关联材料、数据观察，不预置 `MODULE-N`。背景、目标、本次范围只留标题，不写 `-`。不把版本号规则写进正文）
+- `prd.md`（`references/templates.md` 的空骨架。标题等于 `name`。版本表只有表头。概述用用户原话写一段。不预置人员与排期、埋点、风险、文末工程信息和空的资源行）
 - `snapshots/.gitkeep`
 - `prototypes/.gitkeep`
 - `test/test-spec.md`
 
 ### Step 4.5: 创建飞书文档（强制）
 
-目录创建成功后 **必须** 执行 `/prd-feishu-sync create`（按该技能全文规程）：
+目录创建成功后，按 `../../references/feishu-write.md` 用 `lark-cli docs +create --as user --doc-format xml` 创建空飞书文档。标题等于 `name`。正文与 `prd.md` 空骨架一致。不写文末「文档状态」，不标红，不记版本行。
 
-1. 使用 `lark-cli` **XML** 创建飞书文档（按 `prd-feishu-sync`：标题等于 `name`；正文用上面的空骨架，但飞书版本表只有日期、版本号、PM、变更内容，不建「对应 spec / demo」；文末只放一块「文档状态」；禁止裸 `[PRD-SYNC:BEGIN/END]`）
-2. 按 `prd-feishu-sync` 的「同一文档的 wiki 与 docx」回写 `doc_url` / `doc_token` / `wiki_token`，并同步 `feishu_doc`
-3. `last_synced_stage=skeleton`，`consistency.status=unknown`。不把 `v9_synced` 当作新的稿次开关
+按该文件「同一文档的 wiki 与 docx」回写 `doc_url` / `doc_token` / `wiki_token`，并同步 `feishu_doc`。`last_synced_stage=skeleton`。`spec_version` 留空。
 
-
-若 `lark-cli` 不可用或 create 失败：**明确报错**，不得假装已绑定；可提示用户修好环境后手动 `/prd-feishu-sync create`。若用户在 Step 1 已提供飞书链接且希望接管已有文档，改为引导 `rebind`（须用户确认），不要静默覆盖他人文档。
+若 `lark-cli` 不可用或创建失败：明确报错，不得假装已绑定。用户在 Step 1 已提供飞书链接且希望接管已有文档时，须用户确认后再绑定，不要静默覆盖他人文档。
 
 ### Step 5: 提示下一步
 
-默认流程：`/req-new`（含飞书 create）→ `/pm-proto`（可选）→ `/pm-spec`（可多轮，只改本地）→ `/prd-publish`。
+默认下一步是 `prd-discovery` 确认范围。行为会变化的正文还要确认原型，再进入 `prd-write`。
 
 ## 约束
 

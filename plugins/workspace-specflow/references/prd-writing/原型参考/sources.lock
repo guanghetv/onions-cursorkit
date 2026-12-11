@@ -1,0 +1,13 @@
+# 包名  官方仓库  固定提交  本地阅读入口  检出的目录（含根目录文件）
+ui-ux-pro-max-skill nextlevelbuilder/ui-ux-pro-max-skill 9ef93c0d87e466c23a5352ca0bc59f10c5fcca9f .claude/skills/ui-ux-pro-max/SKILL.md .claude/skills src/ui-ux-pro-max
+taste-skill Leonxlnx/taste-skill 952435f63acece7d2fcb4b4d3c1786c1c43603e0 skills/taste-skill/SKILL.md skills
+impeccable pbakaus/impeccable 69b9fe284c5f6566bb6766bb6c87e6ee12ea0ce5 .agents/skills/impeccable/SKILL.md .agents/skills/impeccable
+emilkowalski/skills emilkowalski/skills f2a50de0df80919bea4a498af1c7d2b38bce5ebf skills/emil-design-eng/SKILL.md skills
+hallmark Nutlope/hallmark 04977e15f3dfd6ee4b74c887dac3eb52665d6c92 skills/hallmark/SKILL.md skills
+huashu-design alchaincyf/huashu-design 59065698ad63f87ea1532c126c87f488d4f93fd6 SKILL.md .
+unslop heydamir/unslop 620163eedb3529d9cd23a3994ed8d287d06f760d skills/unslop/SKILL.md skills examples
+ui-skills ibelick/ui-skills 8ed9064d4616c296b144319be4500deb65333514 README.md bin src
+ui-skills ibelick/skills d6b14c379c5b5450d2a2584e27ee722a799d30fb skills/ui-skills-root/SKILL.md skills
+ui-skills wshobson/agents e66c24f24d475dff3d34cc3042038b4003ced44e plugins/ui-design/skills/interaction-design/SKILL.md plugins/ui-design
+stitch-skills google-labs-code/stitch-skills 347cd50212b2a293fadb84f106f5f5b79fabf4d8 plugins/stitch-design/skills/generate-design/SKILL.md plugins
+baoyu-design JimLiu/open-artifact 1b838aa9bf6cbb4e17bd0b696ba8b8657ad409a9 skills/open-artifact/SKILL.md skills artifact-types docs

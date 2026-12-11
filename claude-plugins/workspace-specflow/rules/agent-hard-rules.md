@@ -13,7 +13,7 @@ alwaysApply: true
 - 禁止用内部检查代替正文里的业务规则，禁止把 skill 检查过程写进正文。
 - 禁止单设验收章节，禁止把同一条规则改写成验收句再写一遍。
 - 禁止补造未确认的方案、限制、时长、状态、操作或统计口径。材料冲突或缺失时写成待确认，禁止用猜测补齐，禁止擅自加设计方案。
-- 禁止把颜色、字号、间距、接口字段、枚举、代码路径和模板套话写进正文。再次发布时，飞书只给相对上一份已发布基线新出现或改写的规则句子加红色，版本表旧行和正文里已经标红的历史句子保持红色。这是变更呈现，不是业务规则：不写入 `prd.md`，也不把「用红色显示」写进规则句子。
+- 禁止把颜色、字号、间距、接口字段、枚举、代码路径和模板套话写进正文。飞书正文不给句子标红。
 - 禁止用「由 AI 判断」代替业务完成条件；输出不固定时仍要写清生成中、失败和恢复。
 - 禁止用「同上」「按旧逻辑」「按实际情况」「正常处理」而不给出可定位的依据。
 - 禁止把示例里的业务状态、数字或小标题套到别的功能上。
@@ -35,27 +35,31 @@ alwaysApply: true
 
 ## 绑定文档先分流
 
-用户贴了飞书链接时，先按 `prd-feishu-sync` 的「同一文档的 wiki 与 docx」解开，再判断意图。得到的 `obj_token` 等于某个需求的 `doc_token`，或 `node_token` 等于该需求的 `wiki_token`，或等于该需求展示地址里的 token，就是这篇绑定文档。
+用户贴了飞书链接时，先按 `references/feishu-write.md` 的「同一文档的 wiki 与 docx」解开，再判断意图。得到的 `obj_token` 等于某个需求的 `doc_token`，或 `node_token` 等于该需求的 `wiki_token`，或等于该需求展示地址里的 token，就是这篇绑定文档。阶段以 `references/v3-overrides.md` 为准。
 
 | 用户在说什么 | 走哪条 |
 |---|---|
-| 同步回来、按飞书改本地、飞书里我已经改过了 | 下一节「飞书先改再写本地」 |
-| 更新需求、改范围、这条先不做了，并带上这篇绑定文档 | 新的产品决定。第一次确认后写入本地 `prd.md`，然后停住，按 `three-way-sync.md` 二次确认再引导 `/prd-publish`。禁止先改飞书正文，再把这次当成拉回 |
+| 同步回来、按飞书改本地、飞书里我已经改过了 | 还没有 feature list 时，下一节把飞书拉回覆盖 `prd.md`。已有 feature list 时，底稿就是这份飞书，不再覆盖成 `prd.md` |
+| 更新需求、改范围、这条先不做了，并带上这篇绑定文档 | 新的产品决定。还没有 feature list 时写入 `prd.md`。已有 feature list 时由 `prd-write` 按块改飞书。版本行只在 `prd-feature-list` 完成时追加 |
 
 `/fs-doc` 只处理排版和措辞。token 已经绑在某个需求上时，禁止用它改需求正文。
 
 ## 飞书先改再写本地
 
-本条只用于拉回：用户贴了飞书链接或正文，要求更新 `prd.md`、原型，或「同步回来 / 按飞书改本地」（不含 XMind 回写，也不含上一节的新决定）：
+本条只用于还没有 feature list 时的拉回：用户贴了飞书链接或正文，要求更新 `prd.md`、原型，或「同步回来 / 按飞书改本地」（不含 XMind 回写，也不含上一节的新决定）：
 
-- 先 Read 插件内 `references/three-way-sync.md`，再 fetch 绑定文档、读本地 `prd.md` 与原型。
+- 先 fetch 绑定文档，再读本地 `prd.md` 与原型。
 - 聊天粘贴不能代替 `lark-cli docs +fetch`。
-- 用户确认前，禁止改 `prd.md` 或原型，禁止用本地旧稿 `push` 盖掉飞书手改。
-- 确认写回本地后：`consistency.status=unknown`。写回版本表时不追加版本行，保留本地「对应 spec / demo」，按版本号对上已有快照路径，禁止因为飞书没有这一列就删掉。若写了本地契约，飞书文末「文档状态」重置为未校验态：emoji `📎`、`background-color="light-blue"`、`border-color="blue"`、校验行「未校验」。不要只改文字。不在这一步跑 `/prd-check`，不写基线。写完停住，按 `three-way-sync.md` 二次确认并引导 `/prd-publish`。
+- 用户确认前，禁止改 `prd.md` 或原型，禁止用本地旧稿覆盖飞书手改。
+- 确认写回本地后，用飞书最新正文覆盖 `prd.md`。不追加版本行，不写快照，不发群通知。
 
-## 发布之外禁止写基线
+已有 feature list 时，不再把飞书转成 `prd.md` 再同步回去。改动由 `prd-write` 直接落在飞书上。
 
-版本表新行、基线快照、`prd.baseline.revision_id`、把飞书「文档状态」或 `consistency.status` 写成通过，只能由 `/prd-publish` 在没有 critical 之后写入。改正文、拉回、`/fs-doc` 排版时禁止追加版本行，也禁止把校验行写成通过。
+## 版本行只随 feature list
+
+版本表新行、`spec/vN/feishu-snapshot.md` 和 `metadata.spec_version` 只由 `prd-feature-list` 在出口通过后写入。改正文、拉回和排版时禁止追加版本行。飞书正文不写「文档状态」。
+
+`prd-deliver` 同步飞书与 `prd-feature-list` 之前，当前飞书 revision 必须等于 `metadata.review.feishu_revision`（有详情子文档时还核 `detail_feishu_revision`）。不一致或字段缺失时禁止继续，须整组重跑出口。
 
 ## 飞书评论
 
@@ -67,7 +71,7 @@ alwaysApply: true
 
 ## 查询现有功能或代码
 
-产品询问某个功能、页面、接口或现有代码实现时，回答前必须真正发起 CodeWiki 调用。`/pm-proto` 画原型、`/pm-spec` 写需求也一样：扫描工作区或写正文之前，必须先调用。没有这一步就用仓库搜索或凭记忆回答，视为未执行。
+产品询问某个功能、页面、接口或现有代码实现时，回答前必须真正发起 CodeWiki 调用。`prd-deliver` 做原型、`prd-write` 写需求也一样：扫描工作区或写正文之前，必须先调用。没有这一步就用仓库搜索或凭记忆回答，视为未执行。
 
 1. 调用 MCP `user-codewiki-mcp` 的 `search_wiki`。`query` 写要查的功能或实现。仓库不明或跨仓时直接搜，不要先猜 `scope`。
 2. 不确定用哪个工具时，先调用 `get_codewiki_mcp_guidance`（无参数），然后必须再调用 `search_wiki`。禁止停在说明上。

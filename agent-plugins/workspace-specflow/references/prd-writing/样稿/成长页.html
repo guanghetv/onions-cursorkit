@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学情档案 · 需求详情节选</title>
+  <style>
+    :root { color-scheme: light; --ink: #202b38; --muted: #556472; --line: #cfd9da; --tint: #edf4f2; --green: #245f56; }
+    * { box-sizing: border-box; }
+    html { background: #f8faf9; }
+    body { margin: 0; color: var(--ink); font: 16px/1.65 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    main { max-width: 1350px; margin: auto; padding: 44px clamp(18px, 4vw, 56px) 72px; }
+    header { margin: 0 0 34px; }
+    h1, h2, h3, figure, p { margin: 0; }
+    h1 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.24; }
+    header p { margin-top: 8px; color: var(--muted); }
+    section + section { margin-top: 42px; }
+    h2 { font-size: clamp(23px, 2vw, 30px); line-height: 1.35; margin-bottom: 12px; }
+    h3 { font-size: 19px; line-height: 1.42; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; border: 1px solid var(--line); }
+    th { font-weight: 650; }
+    .section-table { table-layout: fixed; }
+    .section-table > colgroup > col:first-child { width: 39%; }
+    .section-table > thead th { padding: 9px 17px; color: #25483f; background: var(--tint); }
+    .section-table > tbody > tr > td { vertical-align: top; padding: clamp(15px, 1.7vw, 24px); }
+    .section-table > tbody > tr > .figure-cell { background: #fcfdfc; }
+    .figure-stack { display: grid; gap: 20px; }
+    figure a { display: block; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: 6px; }
+    figure a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+    figure img { display: block; height: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+    figcaption { font-size: 14px; color: var(--muted); margin: 7px auto 0; }
+    .card { width: fit-content; max-width: 100%; margin-inline: auto; }
+    ul { margin: 0; padding-left: 1.3em; }
+    li { padding-left: .12em; }
+    li + li { margin-top: 6px; }
+    li ul { margin-top: 4px; }
+    li ul li + li { margin-top: 3px; }
+    li::marker { color: var(--green); }
+    .matrix { font-size: 15px; margin-top: 15px; }
+    .matrix th, .matrix td { vertical-align: middle; padding: 8px 10px; }
+    .matrix thead th { background: #f3f5f5; }
+    .matrix th:first-child { width: 12%; white-space: nowrap; }
+    .matrix td:nth-child(2) { width: 39%; }
+    .matrix tbody th { color: var(--green); }
+    .bound { display: block; }
+    .interval { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 750px) {
+      main { padding-top: 24px; }
+      header { margin-bottom: 24px; }
+      .section-table, .section-table > tbody, .section-table > tbody > tr, .section-table > tbody > tr > td { display: block; width: 100%; }
+      .section-table > colgroup, .section-table > thead { display: none; }
+      .section-table > tbody > tr > td { padding: 13px; }
+      .section-table > tbody > tr > td + td { border-top: 0; }
+      .section-table > tbody > tr > td::before { display: block; margin-bottom: 10px; content: attr(data-label); color: var(--green); font-weight: 650; font-size: 14px; }
+      .matrix { font-size: 14px; }
+      .matrix th, .matrix td { padding: 6px; }
+      .matrix td:nth-child(2) { min-width: 9em; }
+    }
+    @media print {
+      html { background: white; }
+      main { max-width: none; padding: 0; }
+      body { font-size: 11pt; }
+      h2, h3 { break-after: avoid; }
+      figure, .matrix tr { break-inside: avoid; }
+      section + section { margin-top: 16pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>学情档案</h1>
+      <p>智课学生端成长页 · 需求详情节选</p>
+    </header>
+
+    <section aria-labelledby="overview">
+      <h2 id="overview">学习概览（指标看板）</h2>
+      <table class="section-table">
+        <caption class="sr-only">学习概览的示例图与需求说明</caption>
+        <colgroup><col><col></colgroup>
+        <thead><tr><th scope="col">示例图</th><th scope="col">需求说明</th></tr></thead>
+        <tbody><tr>
+          <td class="figure-cell" data-label="示例图">
+            <figure class="card">
+              <a href="配图/自主学习卡片.jpg" aria-label="查看自主学习卡片原图"><img src="配图/自主学习卡片.jpg" width="293" height="243" alt="卡片显示自主学习时长 317 分钟，底部配中档文案"></a>
+              <figcaption>自主学习时长与反馈</figcaption>
+            </figure>
+          </td>
+          <td data-label="需求说明">
+            <h3>自主学习时长与反馈</h3>
+            <ul>
+              <li><strong>时长来源</strong>：沿用 C 端学情报告，计入自主做题、看视频、看资料和 AI 互动。老师布置的课堂与练习不计入。</li>
+              <li><strong>显示条件</strong>
+                <ul>
+                  <li><strong>全科、时长完整</strong>：显示该档提示。有其他学习记录、自学时长确为 0 时，显示零档文案。</li>
+                  <li><strong>单科、时长缺失或整页无记录</strong>：隐藏反馈。</li>
+                </ul>
+              </li>
+              <li><strong>判档</strong>：用所选期间取整前的累计时长 <var>t</var>（分钟）。本周、本月尚未结束时仍用完整周期的门槛。月视图只累计所选自然月。</li>
+            </ul>
+            <table class="matrix">
+              <caption class="sr-only">自主学习时长档位及固定提示文案</caption>
+              <thead><tr><th scope="col">档位</th><th scope="col">档位定义</th><th scope="col">提示文案</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">0 分钟</th><td>所选周期 <span class="interval"><var>t</var> = 0</span></td><td>咦？要么是学霸，要么就是根本没学习！</td></tr>
+                <tr><th scope="row">少</th><td>
+                  <span class="bound">今日：<span class="interval">0 &lt; <var>t</var> &lt; 20</span></span>
+                  <span class="bound">周：<span class="interval">0 &lt; <var>t</var> &lt; 60</span></span>
+                  <span class="bound">月：<span class="interval">0 &lt; <var>t</var> &lt; 180</span></span>
+                </td><td>嗯？还没到你大显身手的时候？</td></tr>
+                <tr><th scope="row">中</th><td>
+                  <span class="bound">今日：<span class="interval">20 ≤ <var>t</var> ≤ 60</span></span>
+                  <span class="bound">周：<span class="interval">60 ≤ <var>t</var> ≤ 180</span></span>
+                  <span class="bound">月：<span class="interval">180 ≤ <var>t</var> ≤ 600</span></span>
+                </td><td>背着我看了不少啊，深藏不露是不是？</td></tr>
+                <tr><th scope="row">多</th><td>
+                  <span class="bound">今日：<span class="interval"><var>t</var> &gt; 60</span></span>
+                  <span class="bound">周：<span class="interval"><var>t</var> &gt; 180</span></span>
+                  <span class="bound">月：<span class="interval"><var>t</var> &gt; 600</span></span>
+                </td><td>学这么久，你是个狠人啊！</td></tr>
+              </tbody>
+            </table>
+          </td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="trend">
+      <h2 id="trend">学习趋势</h2>
+      <table class="section-table">
+        <caption class="sr-only">学习趋势的示例图与需求说明</caption>
+        <colgroup><col><col></colgroup>
+        <thead><tr><th scope="col">示例图</th><th scope="col">需求说明</th></tr></thead>
+        <tbody><tr>
+          <td class="figure-cell" data-label="示例图">
+            <div class="figure-stack">
+              <figure>
+                <a href="配图/周趋势气泡.jpg" aria-label="查看班级趋势图原图"><img src="配图/周趋势气泡.jpg" width="1224" height="782" alt="周趋势图的气泡列出本人、班级平均和前 25% 分界，下方显示本班位置"></a>
+                <figcaption>周趋势图 · 两条参照均开启，气泡列出三组数值。</figcaption>
+              </figure>
+              <figure>
+                <a href="配图/雷达图隐藏班均.jpg" aria-label="查看隐藏班级平均的雷达图原图"><img src="配图/雷达图隐藏班均.jpg" width="1224" height="567" alt="雷达图的班级平均按钮已取消选中，右侧表格仍保留班级平均列"></a>
+                <figcaption>雷达图 · 隐藏「班级平均」后，右侧数值表仍保留该列。</figcaption>
+              </figure>
+            </div>
+          </td>
+          <td data-label="需求说明">
+            <h3>班级参照显隐</h3>
+            <ul>
+              <li><strong>默认</strong>
+                <ul>
+                  <li><strong>周、月</strong>：雷达图、班级趋势图、自学柱图各自默认选中「班级平均」和「前 25% 分界」。</li>
+                  <li><strong>今日</strong>：仅看本人，收起学习趋势和班级参照。</li>
+                </ul>
+              </li>
+              <li><strong>切换参照</strong>：点图内常驻的参照按钮，隐藏该组数据，再点恢复。各图独立切换，「我」始终可见。
+                <ul>
+                  <li><strong>气泡明细</strong>：只列出当前可见的数值。</li>
+                  <li><strong>坐标范围</strong>：沿用切换前的刻度。</li>
+                  <li><strong>雷达数值表、本班位置</strong>：保留原来的数值。</li>
+                </ul>
+              </li>
+              <li><strong>选择记忆</strong>
+                <ul>
+                  <li><strong>停留在页面内</strong>：切换指标、日期、学科，或暂切今日再返回，保留各图选择。</li>
+                  <li><strong>重新进入成长页</strong>：各图恢复全选。</li>
+                </ul>
+              </li>
+            </ul>
+          </td>
+        </tr></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

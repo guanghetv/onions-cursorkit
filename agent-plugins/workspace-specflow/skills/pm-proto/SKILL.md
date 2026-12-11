@@ -1,8 +1,8 @@
 ---
 name: pm-proto
 description: >-
-  Use when user mentions: 原型/画原型/pm-proto/页面草图/交互示意。
-  Triggers when requirements directory exists and PM wants prototype assets.
+  内部技能。只由 prd-deliver 在已建档的团队 specs 仓库里生成或修改 prototypes/ 时读取。
+  产品说做原型、改原型时不要选择本技能，先进入 prd-deliver。
 ---
 
 # /pm-proto — 产品原型快速生成
@@ -105,7 +105,7 @@ description: >-
 - `prototypes/index.html#module-1`
 - `assets/<file>.png`（如有截图）
 
-若当前无截图，提示建议补充 1 张关键截图（非阻断），可在 `/pm-spec` 前后补齐。
+若当前无截图，提示建议补充 1 张关键截图（非阻断），可在 `prd-write` 前后补齐。
 
 同时输出迭代摘要：
 
@@ -114,7 +114,7 @@ description: >-
 
 ### Step 7: 提示下一步
 
-提示产品同学：执行 `/pm-spec` 编写需求文档。基线发布用 `/prd-publish`。
+做完把结果交回 `prd-deliver`。范围已确认且这一版原型需要产品点头时，等产品确认后再进入 `prd-write`。
 
 执行“快速验收门”（30 秒）：
 
@@ -127,5 +127,5 @@ description: >-
 
 - 禁止修改代码仓库文件
 - 禁止在本技能内修改 `metadata.yaml` 的 `prd.status`
-- 无原型需求可跳过本技能，直接执行 `/pm-spec`，并写明无原型的原因
+- 无原型需求由 `prd-deliver` 说明原因后进入 `prd-write`。本技能不自行跳到写需求
 - 扫描前端代码只用于提取页面逻辑与交互规范，不输出技术实现细节到 PRD

@@ -2,31 +2,44 @@
 name: qa-spec
 description: >-
   Use when user mentions: 测试spec/qa-spec/测试用例/生成测试/写测试文档/导出xmind。
-  未确认、一致性失败或基线漂移时仍生成，并在结果里提示风险。
+  没有版本、审阅未过或正文漂移时仍生成，并在结果里提示风险。
+  没有 spec_version 的旧需求读 prd.md。已有 feature list 的需求读飞书快照，不读已删除的 prd.md。
 ---
 
 # /qa-spec — 需求详情 → 测试 spec（+ 可选 XMind 导出）
 
 ## 前置条件
 
-- 输入是某个需求的 `prd.md`，或用户给出的飞书需求文档链接
-- 未确认、`consistency.status=fail`（即 `/prd-check` 未通过）、没有基线、正文已漂移，都**不阻断**生成
-- 这些情况必须在结果开头写明风险。其他下游仍要等第一次 `/prd-publish`
+- 没有 `spec_version` 的旧需求：输入是该需求的 `prd.md`，或用户给出的飞书需求文档链接。基线仍是 `prd.baseline` 和旧快照。
+- 已有 `spec_version`：不读 `prd.md`。目录里如果还留着这个文件，忽略它。输入是 `spec/vN/feishu-snapshot.md` 和绑定的飞书文档。`N` 等于 `metadata.spec_version`。
+- 没有版本、审阅未过、旧目录一致性未过、正文已漂移，都**不阻断**生成
+- 这些情况必须在结果开头写明风险。不要建议去跑已删除的 `/prd-publish` 或 `/prd-check`
 
 ## 流程
 
 ### Step 0: 确保 specs 仓库最新
 
-提示用户在 specs 仓库目录执行 `git pull`，确保 prd.md 是产品团队提交的最新版本。可通过 `git status` 检测是否 behind remote，若 behind 则**必须先提示 pull**。
+提示用户在 specs 仓库目录执行 `git pull`。可通过 `git status` 检测是否 behind remote，若 behind 则**必须先提示 pull**。已有 `spec_version` 时，仓库里的最新版本是飞书快照，不是 `prd.md`。
 
 ### Step 0.5: 风险提示（不阻断）
 
-读取 `metadata` 与飞书 `revision_id`（有链接或已绑定时用 `lark-cli docs +fetch`）：
+先看 `metadata.spec_version`，再读飞书 `revision_id`（有链接或已绑定时用 `lark-cli docs +fetch`）。
 
-- `prd.status` 不是 `confirmed`：提示尚未第一次发布，用例可能超前
-- `consistency.status` 为 `fail`：提示 `/prd-check` 未通过，仍继续生成
-- `consistency.status` 缺失或为 `unknown`：提示尚未做 `/prd-check`，仍继续生成
-- 没有 `prd.baseline.revision_id`：提示尚未发布，建议先 `/prd-publish`，仍按当前可读正文生成
+**已有 `spec_version`：**
+
+- 快照路径是 `spec/vN/feishu-snapshot.md`。快照里的 `feishu_revision` 是这一版的基线。文件开头没有该字段时，不把当前飞书正文当成已记版本。
+- 快照不存在：提示版本记录不完整，仍按当前飞书正文生成
+- 飞书当前 `revision_id` 不等于快照的 `feishu_revision`：提示已漂移。按快照生成，并说明飞书上还有没记入版本的改动
+- `review.last_result` 为空：提示这一版还没有审阅结论，仍继续生成
+- `review.last_result` 写明有未关闭的 P0：提示审阅未过，仍继续生成
+- 不使用 `consistency.status` 和 `prd.baseline` 判断新需求
+
+**没有 `spec_version` 的旧需求：**
+
+- `prd.status` 不是 `confirmed`：提示尚未有基线，用例可能超前
+- `consistency.status` 为 `fail`：提示旧目录的一致性结论未通过，仍继续生成
+- `consistency.status` 缺失或为 `unknown`：提示旧目录还没有一致性结论，仍继续生成
+- 没有 `prd.baseline.revision_id`：提示尚未有基线，仍按当前可读正文生成
 - 飞书当前 `revision_id` 不等于 `prd.baseline.revision_id`，或当前 `prd.md` 正文与基线快照不一致：提示已漂移。有快照则按快照生成；没有快照则按当前正文生成。只多出版本表那一行不算不一致
 
 ### Step 1: 定位需求
@@ -36,13 +49,19 @@ description: >-
 
 ### Step 2: 读取需求正文
 
-按 `../../references/three-way-sync.md` 选择正文。未漂移只认两件事：飞书当前 `revision_id` 等于 `prd.baseline.revision_id`，且 `prd.md` 正文与基线快照一致。只多出版本表那一行不算不一致。版本表里的发布序号不参与比较。
+按需求是不是已经有 `spec_version` 选择正文。详情在子文档时，主文档和子文档一起读。
 
-按这个顺序，命中一条就停：
+**已有 `spec_version`，命中一条就停：**
 
-1. 已发布且未漂移：读当前 `prd.md`。用户同时给出飞书链接时，改读 `lark-cli docs +fetch` 的当前正文。
-2. 已漂移且有基线快照：读快照，并提示正文已超前。
-3. 尚未发布，或没有快照：读当前能读到的正文。有 `prd.md` 读 `prd.md`；用户只给了飞书链接就读该链接。提示可能含未发布改动。
+1. 快照存在，且飞书当前 `revision_id` 等于快照的 `feishu_revision`：读 `lark-cli docs +fetch` 的当前正文。没有现成链接时用 `metadata.feishu.doc_token`。
+2. 已漂移且快照存在：读 `spec/vN/feishu-snapshot.md`，并提示飞书正文已超前。
+3. 没有快照：读当前飞书正文。提示可能含还没记入版本的改动。不改读残留的 `prd.md`。
+
+**没有 `spec_version` 的旧需求，命中一条就停：**
+
+1. 已有基线且未漂移：读当前 `prd.md`。用户同时给出飞书链接时，改读 `lark-cli docs +fetch` 的当前正文。未漂移只认两件事：飞书当前 `revision_id` 等于 `prd.baseline.revision_id`，且 `prd.md` 正文与基线快照一致。只多出版本表那一行不算不一致。
+2. 已漂移且有基线快照：读快照，并提示正文已超前。旧快照仍按 `prd.baseline.snapshot`，否则 `snapshots/` 里最新的 `prd-v9-*.md`，再否则最新的 `prd-v5-*.md`。
+3. 尚未有基线，或没有快照：读当前能读到的正文。有 `prd.md` 读 `prd.md`；用户只给了飞书链接就读该链接。提示可能含尚未记版本的改动。
 
 从需求详情的规则、状态、异常提取可测点。没有独立验收章也可以生成。
 
@@ -59,10 +78,10 @@ description: >-
 ### Step 5: AI 生成测试 spec
 
 **生成原则**：
-1. 覆盖 prd.md 中所有功能点，按"页面从上到下、从左到右"划分，不遗漏
+1. 覆盖这次读到的需求详情里的功能点，按"页面从上到下、从左到右"划分，不遗漏
 2. 仅围绕真实功能点生成，不添加无关用例
 3. 预期结果只保留一个成立条件
-4. MODULE ID 与 prd.md 严格一致（决策 D22）
+4. 需求详情不写 `MODULE-N`。测试说明沿用自己的 `## MODULE-MS-01` 标题，便于既有 XMind 和 Case Flow 解析；这个编号只出现在 `test/test-spec.md`，不写回飞书。旧测试说明里已有的 MODULE 标题继续沿用（决策 D22）
 5. 测试步骤描述业务操作（决策 D24）
 6. **场景不使用编号**，仅使用描述性标题（决策 QA-D9），便于 XMind 编辑后 round-trip 同步
 
@@ -73,7 +92,7 @@ description: >-
 ```markdown
 # 测试用例：<需求标题>
 
-> 来源产品 spec: requirements/<requirement>/prd.md
+> 来源产品 spec: <实际读取的 prd.md、spec/vN/feishu-snapshot.md 或飞书链接>
 > 确认时间: YYYY-MM-DD
 
 ## MODULE-MS-01: <模块名称>
@@ -108,13 +127,19 @@ AI 对照需求详情里的规则、状态和异常：✅ 已覆盖（标注场�
 
 写入 `test/test-spec.md`。
 
-同时满足下面三条，才把 `metadata.test_spec.status` 写成 `confirmed`：
+**已有 `spec_version` 时**，同时满足下面三条，才把 `metadata.test_spec.status` 写成 `confirmed`：
+
+- `spec/vN/feishu-snapshot.md` 存在，且快照有 `feishu_revision`
+- 本轮正文来源对应该快照，且飞书当前 `revision_id` 等于该 `feishu_revision`
+- `review.last_result` 有结论，并且没有未关闭的 P0
+
+**没有 `spec_version` 的旧需求**，同时满足下面三条，才写成 `confirmed`：
 
 - `prd.status` 为 `confirmed`
-- 本轮正文来源是已发布且未漂移
+- 本轮正文来源是已有基线且未漂移
 - `consistency.status` 为 `pass` 或 `warn`
 
-有一条不满足：文件照写，`test_spec.status` 写成 `pending`。未发布或已漂移时，结果里说明要等基线对齐的 `/prd-publish` 后再确认用例。`consistency.status`（`/prd-check` 的结论，字段名不改）为 `fail`、缺失或 `unknown` 时，说明先跑 `/prd-check`（发布时会跑）。
+有一条不满足：文件照写，`test_spec.status` 写成 `pending`。还没有版本或正文已漂移时，结果里说明要等对应的 feature list 版本或旧基线对齐后，再确认用例。旧目录的 `consistency.status` 为 `fail`、缺失或 `unknown` 时，说明这一版还不能确认用例。不要指向 `/prd-publish` 或 `/prd-check`。
 
 ### Step 9: XMind 导出（可选）
 
@@ -149,5 +174,5 @@ AI 对照需求详情里的规则、状态和异常：✅ 已覆盖（标注场�
 ## 约束
 
 - 输入隔离：绝不读取开发 spec 或 change 目录（决策 D5）
-- MODULE ID 与 prd.md 一一对应（决策 D22）
+- 需求详情以模块名定位，不新增 `MODULE-N`。测试说明里的 `MODULE-MS` 标题不回写需求正文（决策 D22）
 - test-spec.md 是唯一真相源，XMind 是派生产物（决策 QA-D1）

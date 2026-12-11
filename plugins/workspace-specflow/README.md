@@ -6,7 +6,7 @@
 
 ## 插件解决什么问题
 
-- **单一真相源**：`requirements/<中文目录名>/` 下的 `prd.md` 与 `test/test-spec.md` 是权威版本；`metadata.id` 为稳定英文 slug。
+- **单一真相源**：还没有 feature list 时，本地 `prd.md` 是写作底稿，飞书按块同步。第一版 feature list 之后，飞书文档是底稿，`spec/vN/feishu-snapshot.md` 保存当时原文。`test/test-spec.md` 仍由测试技能维护。`metadata.id` 为稳定英文 slug。
 - **角色分工清晰**：每人通过对应命令完成本角色步骤，减少在聊天里重复解释流程。
 - **需求与代码分层、多根友好**：需求与讨论在 specs 仓库；编码与契约处理在各自业务仓完成。多根工作区下可直接读取本地需求资料，减少手工同步。
 
@@ -19,7 +19,7 @@
 | **需求仓库** | specs 仓库（如 `<your-specs-repo>`） | **workspace-specflow** | PRD、结构化产品 spec、测试 spec、元数据与进度；依赖 Superpowers（如 brainstorming） |
 | **代码仓库** | 各业务代码仓库 | 各仓库自身流程 | 技术设计、TDD、联调、验证、归档 |
 
-两层通过需求语义与模块边界对齐；**prd.md** 是产品侧需求的锚点，**MODULE** ID 在产品 spec 与测试 spec 之间保持一致。
+两层通过需求语义对齐。没有 `spec_version` 的旧需求仍以 `prd.md` 为锚点。已有 feature list 的需求以飞书文档和 `spec/vN/feishu-snapshot.md` 为锚点。
 
 ---
 
@@ -27,32 +27,33 @@
 
 ### 产品（PM）
 
-**你在流程中的位置**：发起需求目录（含创建飞书文档）→ 原型 → `/pm-spec` 多轮改本地文档 → `/prd-publish` 发布基线 → 通知需求群并引导提交代码。
+**你在流程中的位置**：新建目录 → 确认范围 → 确认原型 → 写需求 → 同步飞书。第一版 feature list 之后，直接改飞书，并用同号清单记版本、发群通知。
 
 | 能力 | 命令 | 说明 |
 |------|------|------|
-| 新建需求骨架 | `/req-new` | 中文目录 + `id`；本地骨架；目录创建后**必须** `/prd-feishu-sync create`（失败不得假装已绑定） |
-| 原型 | `/pm-proto` | 只留核心页面流程和交互，不写占位文案和操作引导 |
-| 编写需求 | `/pm-spec` | 多轮只改本地 `prd.md`。每一轮先提示三端差异。写完后二次确认，再引导 `/prd-publish`。不在这一步设 `confirmed` |
-| 产品需求风险预检 | `/prd-risk` | 报告落 `prototypes/prd-risk-precheck.md`。发布时按新鲜度自动跑；「需调整」阻止发布，「待补信息」可继续 |
-| 飞书同步 | `/prd-feishu-sync` | create / reconcile / status / rebind。用户说同步到飞书时不走这里，改走 `/prd-publish` |
-| 发布前检查 | `/prd-check` | 内容、对齐、可读性一次完成。旧命令 `/prd-consistency-check` 走这里 |
-| 发布基线 | `/prd-publish` | 本地已写完且用户第二次确认发布，或单独说「同步到飞书」时走这里。预检 → push → `/prd-check` → 快照、版本表、`revision_id`，然后发短通知并引导提交代码。第一次成功才 `confirmed`。再次发布时，只给相对上一份基线新变化的正文加红，已有红色和版本表旧行保留。无群时发布仍成功 |
-| 看进度 | `/req-status` | 是否已确认、基线 revision、测试状态 |
+| 新建需求 | `/req-new` | 中文目录 + `id` + 空飞书文档。创建失败不得假装已绑定 |
+| 确认范围 | `/prd-discovery` | 定本期做和不做 |
+| 原型与同步 | `/prd-deliver` | 做、改原型。还没有 feature list 时按块写入飞书，不记版本、不发群通知 |
+| 写需求 | `/prd-write` | 还没有清单时只改 `prd.md`。已有清单后直接改飞书 |
+| 走查原型 | `/prd-prototype-review` | 按指定任务点一遍 |
+| 出产品清单 | `/prd-feature-list` | 同号 `spec/vN/feature-list.md`、飞书快照和版本行。写完删除 `prd.md` 并发群通知 |
+| 写埋点 | `/prd-tracking` | 有内容才写埋点需求 |
+| 审需求 | `/prd-review` | 报告留在需求目录。P0 挡住出口 |
+| 法务预检 | `/product-requirement-risk-gate` | 报告不进飞书。「需调整」挡住出口 |
+| 查功能 | `/prd-knowledge` | 先调用 CodeWiki `search_wiki` |
+| 看进度 | `/req-status` | 停在哪、下一条技能。同时列出测试状态 |
 
-**典型顺序**：`/req-new` → `/pm-proto` → `/pm-spec`（可多轮）→ `/prd-publish`。
+产品说中文、没有点名技能时，由 `rules/product-routing.mdc` 选择上表里的英文技能。写作细则在复制进来的技能里，与本期约定冲突时以 `references/v3-overrides.md` 为准。
 
-**三端**：原型、飞书文档、`prd.md`。任一端先改时，先按 `references/three-way-sync.md` 提示差异，确认前不写另外两端。工作区改需求，或从飞书拉回，都先写入本地 `prd.md`，再二次确认并引导 `/prd-publish`。产品先手改飞书再贴回工作区：走 `/prd-feishu-sync reconcile`，或在对话里贴链接要求同步回来时按同一规程；拉回不跑 `/prd-check`、不钉基线。禁止用粘贴正文直接覆盖 `prd.md`。
+**典型顺序**：`/req-new` → `/prd-discovery` → `/prd-deliver` → `/prd-write` → `/prd-deliver` 同步飞书。要记版本时再 `/prd-feature-list`。
 
-**文档角色**：飞书文档给人读，`prd.md` 给 Agent。两端都保留当前有效规则，变更记在版本表。已发布后，飞书序号不等于 `prd.baseline.revision_id`，或本地 `prd.md` 正文偏离基线快照时，除 `/qa-spec` 外的下游读基线快照。群内查询不是产品命令，由葱明-multica 使用技能 `prd-change`。
+**飞书正文**：资源、版本变更记录、需求概述、需求详情。有埋点内容才写埋点需求。超过 6000 字时，需求详情进子文档。不写人员与排期、验收章、风险章、文末工程信息和句子标红。
 
-**PRD 模板**：新建文档标题用需求名。骨架是需求概述、版本表、背景与目标、需求详情，文末一块「文档状态」。关键关注、回归范围等有内容才加。旧飞书七章模板只作兼容：https://guanghe.feishu.cn/docx/S38Id4fxAofdz8xsWCVcRkHjnHg
+**群内查询**不是产品命令，由葱明-multica 使用技能 `prd-change`。
 
-**飞书正文写作规范**：[产品组 PRD 写作规范 V1.0](https://guanghe.feishu.cn/docx/Cqtqd9BxJoUYAFxbXFocp2qYnWd)，插件内副本为 `references/产品组PRD写作规范.md`。
+**权限与边界**（需求目录内）：可读写 `prd.md`（清单产生前）、`metadata.yaml`、`prototypes/`、`assets/`、`spec/`；对代码仓库仅 **只读扫描**。**禁止**改业务代码仓库文件。
 
-**权限与边界**（需求目录内）：可读写 `prd.md`、`metadata.yaml`、`prototypes/`、`assets/`；对代码仓库仅 **只读扫描**。**禁止**改业务代码仓库文件。
-
-**依赖提示**：飞书读写优先 **lark-cli**。**`/pm-proto`、`/pm-spec` 须先 brainstorming 并获用户放行**。查询现有实现先调用 CodeWiki `search_wiki`。
+**依赖提示**：飞书读写优先 **lark-cli**。查询现有实现先调用 CodeWiki `search_wiki`。
 
 ---
 
@@ -103,7 +104,7 @@
 - 在团队环境安装 **workspace-specflow**，并确保成员安装 **Superpowers**；建议优先安装 **lark-cli**，并按需配置 **feishu-mcp**、**mcp-xmind**。
 - 与 **fe-specflow / be-specflow** 的版本配套关系在团队内约定一致。
 
-**`workspace-repos.json`**：登记各仓库逻辑名到路径，供 `/pm-spec`、`/qa-spec` 等扫描与解析，避免硬编码绝对路径。
+**`workspace-repos.json`**：登记各仓库逻辑名到路径，供 `prd-knowledge`、`/qa-spec` 等扫描与解析，避免硬编码绝对路径。
 
 ---
 
@@ -120,7 +121,7 @@
 
 ## 单人多仓：对齐单窗 + 实现分会话（或分阶段单窗）
 
-适用于：**同一需求**要改 **多个代码仓库**（典型：前后端各一仓，或两个前端仓），且已在 Cursor 中打开 **多根工作区**、各仓分支已手动对齐。产品 spec（如 `prd.md`）已在 specs 仓库就绪。
+适用于：**同一需求**要改 **多个代码仓库**（典型：前后端各一仓，或两个前端仓），且已在 Cursor 中打开 **多根工作区**、各仓分支已手动对齐。还没有 feature list 时读 `prd.md`。已有 `spec/vN` 时读飞书快照和当前飞书文档。
 
 ### 为何不全靠「一个 Agent 窗改到底」
 
@@ -136,13 +137,13 @@
 
 | 阶段 | 建议的 Agent 用法 | 目标 |
 |------|-------------------|------|
-| **1. 对齐** | **单一会话**即可：读 `prd.md` / MODULE，必要时 **只读**扫前后端目录，把 **API 形状、错误码、MODULE 边界、先后依赖** 说清。本阶段尽量少改业务代码，或只改一处契约源。 |
+| **1. 对齐** | **单一会话**即可：按上一句读取需求正文，必要时 **只读**扫前后端目录，把 **API 形状、错误码、模块边界、先后依赖** 说清。本阶段尽量少改业务代码，或只改一处契约源。 |
 | **2. 实现** | **分会话（推荐）**：每个代码仓库一个会话，在该会话内完整跑该仓流程（含 TDD、提交前审查、合并前 CR 等），一次只 commit 一个仓。 |
 | **2′. 分阶段单会话（备选）** | 若坚持用单会话：须 **显式 checkpoint**——例如「本段仅改后端仓，直至 `git commit` 完成；下一段仅改前端仓」，每段前后核对 `git status` **只出现一个仓库**的变更。 |
 
 ### 与现有命令的配合
 
-- 每仓进入实现前，在该仓会话直接引用已确认的 `prd.md` / MODULE，避免重复追问来源。
+- 每仓进入实现前，在该仓会话直接引用已确认的需求正文，避免重复追问来源。
 - 跨仓契约与测试 spec 在代码仓库流程内处理。
 - 进度用 **`/req-status`** 汇总需求层状态。
 
@@ -156,13 +157,16 @@
 
 | 命令 | 主要角色 | 一句话 |
 |------|----------|--------|
-| `/req-new` | 产品 / TL | 中文目录 + 写作规范骨架 |
-| `/pm-proto` | 产品 | 原型（可选） |
-| `/pm-spec` | 产品 | 多轮编写本地需求文档，提示三端差异；写完后二次确认再引导发布 |
-| `/prd-risk` | 产品 | 产品需求风险预检 |
-| `/prd-feishu-sync` | 产品 | 创建、回收、状态、换绑。同步到飞书走 `/prd-publish` |
-| `/prd-check` | 产品 | 发布前一次检查内容、对齐和可读性 |
-| `/prd-publish` | 产品 | 本地写完并二次确认后，或单独说同步到飞书时，发布基线并做三端校验 |
+| `/req-new` | 产品 | 中文目录 + 空飞书文档 |
+| `/prd-discovery` | 产品 | 确认范围 |
+| `/prd-deliver` | 产品 | 原型，以及清单出现前的飞书同步 |
+| `/prd-write` | 产品 | 写需求或改需求 |
+| `/prd-feature-list` | 产品 | 同号清单、快照、版本行和群通知 |
+| `/prd-tracking` | 产品 | 写埋点 |
+| `/prd-review` | 产品 | 审需求 |
+| `/product-requirement-risk-gate` | 产品 | 法务预检 |
+| `/prd-knowledge` | 产品 | 查现有实现 |
+| `/prd-prototype-review` | 产品 | 走查原型 |
 | `/qa-spec` | 测试 | PRD → 测试 spec |
 | `/qa-sync-xmind` | 测试 | test-spec.md ↔ XMind |
 | `/qa-execute` | 测试 | test/*.md → Case Flow 快速模式 |
@@ -182,7 +186,7 @@
 
 在 cursorkit 本仓库改插件、评审流程时，只读本目录。缓存里的 `workspace-specflow` 与本目录不一致时，以本目录为准。
 
-当前版本 `2.0.3`。Codex 复用 Claude 投影：改源后执行 `python3 packaging/cli.py sync --agent claude --plugin workspace-specflow`，再 `check`。企业侧可 Import 根级 `.claude-plugin/marketplace.json`。
+当前版本 `3.0.0`。改 `plugins/workspace-specflow/` 后执行 `python3 packaging/cli.py sync --plugin workspace-specflow`，再 `check`。企业侧可 Import 根级 `.claude-plugin/marketplace.json`。
 
 ---
 
@@ -191,15 +195,15 @@
 ```
 <specs-repo>/
   requirements/
-    订单退款流程优化/           # 中文目录名（新需求）
-      prd.md                    # 写作规范 + MODULE
-      metadata.yaml             # id: order-refund-flow-opt
-      snapshots/                # prd-v5-*.md, prd-v9-*.md
+    订单退款流程优化/           # 新需求
+      metadata.yaml             # 范围、原型版本、spec_version
+      prd.md                    # 只在第一版 feature list 之前存在
+      spec/v1/feature-list.md   # 出清单后才有
+      spec/v1/feishu-snapshot.md
       prototypes/
       assets/
-      test/test-spec.md
-    contract-subject-tree/      # 既有英文目录（共存）
-  _archive/
+    旧需求目录/                 # 没有 spec_version 时仍读 prd.md 与 test/test-spec.md
+  docs/正反例.md                # 所在产品仓库根目录，没有时由 prd-write 创建
   scripts/workspace-repos.json
 ```
 

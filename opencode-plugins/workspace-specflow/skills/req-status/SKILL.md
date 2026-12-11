@@ -1,8 +1,8 @@
 ---
 name: req-status
 description: >-
-  Use when user mentions: 需求进度/req-status/看看进度/需求状态/进度总览。
-  Triggers in specs repo with requirements/ directory.
+  看进度、做到哪了、需求进度、req-status 时使用。只读。
+  说明停在哪，并给出下一条技能。Triggers in specs repo with requirements/ directory.
 ---
 
 # /req-status — 需求进度总览
@@ -25,11 +25,13 @@ description: >-
 
 - 目录名（中文或英文）
 - `metadata.name`、`metadata.id`（slug）
-- `prd.status`、`prd.confirmed_at`
-- `prd.baseline.revision_id`、`prd.baseline.snapshot`、`prd.baseline.published_at`
-- 旧字段 `prd.stage`、`prd.v9.status`、`prd.v9.snapshot` 仅用于映射，不单列成稿次
-- `prd.risk_precheck.last_result` / `last_checked_at`（若有）
-- `consistency.status` / `checked_at`（这是 `/prd-check` 的结论，不是另一套检查）
+- `spec_version`。没有该字段时按旧需求，继续看 `prd.md`
+- `scope.confirmed`、`prototype.confirmed_version`
+- `feishu.doc_url`、`feishu.feishu_revision`
+- 是否存在 `spec/vN/feature-list.md` 与 `spec/vN/feishu-snapshot.md`
+- `review.last_result`、`review.report`、`review.feishu_revision`、`review.consistency`
+- `prd.risk_precheck.last_result` 与报告路径
+- `prd.status`、`prd.baseline.revision_id`（只用于还没有 `spec_version` 的旧需求）
 - `test_spec.status`
 
 ### Step 2: 输出
@@ -54,10 +56,11 @@ contract-subject-tree（id: contract-subject-tree）
 
 - 主标识：`name` 或目录名（中文优先）
 - 辅助：`id: <slug>`
-- PRD：按 `references/templates.md` 的「旧稿次怎么读」判断已确认或未确认。不显示 5 稿 / 9 稿
-- 基线：`prd.baseline`，否则回落到 v9/v5 快照。没有 revision 时写「快照仍在，revision 未记录」
-- 风险预检：优先读 `prd.risk_precheck`（结论 + 时间 + 报告路径）；否则若存在 `prototypes/prd-risk-precheck.md` 则列路径与其中 `precheck_result`；都没有则 `—`
-- 发布前检查：读 `consistency.status` 与 `checked_at`。没有该字段时写 `unknown`。这是 `/prd-check` 的结论
+- 已有 `spec_version`：写出版本号、范围是否确认、原型确认的版本、飞书 revision 是否新于最近一版快照、审阅报告路径、法务预检结论。已有清单之后不再读 `prd.md`。飞书 revision 比最近一版快照新，就说明有手改还没记版本。下一条技能按 `rules/product-routing.mdc` 给出
+- 没有 `spec_version`：仍按旧需求显示 `prd.status` 和 `prd.baseline`。不显示 5 稿 / 9 稿。另报当前飞书 revision 是否等于 `review.feishu_revision`；不等则提示出口钉死已失效，同步飞书前需重审
+- 出口钉死：有 `review.feishu_revision` 时写出；与当前飞书不一致则标明「需整组重跑出口」
+- 风险预检：优先读 `prd.risk_precheck`；否则若存在 `prototypes/prd-risk-precheck.md` 则列路径
+- 测试用例：继续读 `test_spec.status`。这是测试技能的状态，不改测试技能本身
 
 ## 约束
 

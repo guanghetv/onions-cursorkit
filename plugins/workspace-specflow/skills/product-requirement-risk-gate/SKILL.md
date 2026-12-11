@@ -1,6 +1,6 @@
 ---
 name: product-requirement-risk-gate
-description: 在业务方案进入评审前，仅依据业务提供的信息做风险预检，输出命中、必要补件、方案调整及下一步流程，并保存记录和汇总双周台账。不执行技术评审或发布批准。
+description: 法务预检、过一下法务时使用。也在 prd-deliver 同步飞书之前和 prd-feature-list 之前各跑一次。仅依据业务提供的信息做风险预检。结论只留在对话和需求目录的报告里，不写入飞书正文。「需调整」挡住出口，「不适用」和「待补信息」不挡住。不执行技术评审或发布批准。
 metadata:
   version: "1.1.1"
   source_version: "V4-r241-business-precheck-1.1.1"

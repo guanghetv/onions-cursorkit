@@ -10,7 +10,7 @@ feishu_doc: <飞书文档链接>   # 兼容旧字段；与 feishu.doc_url 保持
 figma: null
 created_at: <YYYY-MM-DD>
 
-# 飞书绑定与同步状态（/prd-feishu-sync 维护）
+# 飞书绑定。创建和按块同步见 references/feishu-write.md
 feishu:
   doc_url: null              # 展示地址。在知识库时为 /wiki/<node_token>，否则为 /docx/<obj_token>。与 feishu_doc 同步
   doc_token: null            # 正文 obj_token。docs +fetch / +update 只用它
@@ -22,28 +22,41 @@ feishu:
   feishu_revision: null      # 最近一次同步读到的飞书 revision_id，不是基线
   v9_synced: false           # 旧字段。true 只表示曾经按 9 稿同步过，不再阻止 push
 
-# /prd-check 的结论。字段名保持 consistency，供已有目录和 /qa-spec 读取；不要另写 prd.check
-# create 后 status=unknown。飞书文末只有一块「文档状态」，其中 prd-sync:check:v1 显示「未校验」；检查后覆盖为 pass|warn|fail
+# 旧目录可能仍有 consistency。新流程不把飞书文末写成「文档状态」
 consistency:
-  status: unknown            # unknown | pass | warn | fail
+  status: unknown
   checked_at: null
-  report_path: null          # 如 prototypes/prd-check-YYYY-MM-DD.md
+  report_path: null
   source_commit: null
 
+# 第一版 feature list 完成后写成 1，之后与清单同号。没有该字段的旧需求继续用 prd.md
+spec_version: null
+scope:
+  confirmed: false
+  confirmed_at: null
+prototype:
+  confirmed_version: null
+  confirmed_at: null
+review:
+  last_result: null          # 无未关闭 P0 | 有未关闭 P0
+  report: null               # 需求目录内报告路径
+  feishu_revision: null      # 出口审阅钉死的主文档 revision_id
+  detail_feishu_revision: null  # 详情子文档的 revision_id；无子文档时留空
+  consistency: null          # pass | 未关闭矛盾摘要
 
 prd:
-  status: pending            # 第一次 /prd-publish 成功后改为 confirmed，之后保持 confirmed
+  status: pending
   confirmed_at: null
-  baseline:                  # 只由成功的 /prd-publish 前进
-    revision_id: null        # 发布最后一次写完飞书后的回读序号，不是版本表里的发布序号
-    version: null            # 版本表里的发布序号，第一次成功发布为 1，之后每次 +1
-    row_revision_id: null    # 追加版本行之前的飞书 revision_id，不写入版本表，不拿来显示
-    snapshot: null           # snapshots/prd-baseline-YYYY-MM-DD.md
+  baseline:                  # 旧需求的发布基线。新流程的快照在 spec/vN/feishu-snapshot.md
+    revision_id: null
+    version: null
+    row_revision_id: null
+    snapshot: null
     published_at: null
-  risk_precheck:             # /prd-risk 维护；报告正文不写这些字段
-    last_result: null        # 规则预检通过 | 待补信息 | 需调整
+  risk_precheck:             # product-requirement-risk-gate 维护；报告不进飞书
+    last_result: null        # 不适用 | 待补信息 | 需调整 | 规则预检通过
     last_checked_at: null
-    report: null             # prototypes/prd-risk-precheck.md
+    report: null
 
 test_spec:
   status: pending
@@ -61,41 +74,21 @@ test_spec:
 
 ## prd.md（空骨架）
 
-`/req-new` 只写下面这一版。飞书标题和 `metadata.name` 用同一句需求名。目录名从这句按 `SKILL.md` Step 2 清洗，最长 30 字，可以比 name 短。概述用用户原话写成一段，不写成待确认清单。
-
-不要在骨架里预置关键关注、回归范围、Feature List、关联材料、数据观察与发布约束，也不要预置 `MODULE-N`。这些等 `/pm-spec` 确认有内容再加。背景、目标、本次范围只留标题，不写 `-`。不要把版本号、`R1` / `R2` 或技能说明写进正文。下面代码块是本地 `prd.md`，保留「对应 spec / demo」。飞书空骨架的版本表只有前四列，不写这一列，也不写快照路径。飞书文末的「文档状态」只在 `/prd-feishu-sync create` 写入，不放进 `prd.md`。create 成功后把文档地址追加到 `prd.md` 末尾的「飞书文档」，这一节不上传。
+`/req-new` 只写下面这一版。飞书标题和 `metadata.name` 用同一句需求名。目录名从这句按 `SKILL.md` Step 2 清洗，最长 30 字，可以比 name 短。概述用用户原话写成一段。版本表只有表头。没有链接就不写资源行。不写埋点、风险、人员与排期和文末工程信息。
 
 ```markdown
 # <需求名称>
 
-## 需求概述
+## 版本变更记录
 
-| 项目 | 内容 |
-|------|------|
-| 需求类型 |  |
-| 影响范围 |  |
+| 版本 | 更新日期 | 更新内容 |
+| --- | --- | --- |
+
+## 需求概述
 
 <谁在什么场景遇到什么问题，本次要改变什么。用用户原话写一段。>
 
-## 版本及进度跟踪
-
-| 日期 | 版本号 | PM | 变更内容 | 对应 spec / demo |
-|------|--------|-----|----------|------------------|
-|  |  |  |  |  |
-
-## 背景与目标
-
-### 背景
-
-### 目标
-
-### 本次范围
-
 ## 需求详情
-
-| 功能模块 | 图示 | 详细说明 |
-|-----------|------|------|
-|  |  |  |
 ```
 
 ## test/test-spec.md（空模板）
