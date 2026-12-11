@@ -13,6 +13,6 @@
 | `skills/app-automation` | App 自动化 |
 | `rules/test-write-boundary.mdc` | 写入只限测试和预发 |
 
-某一端里的工具多到一份 `SKILL.md` 装不下时，在 `skills/` 下并列增加带前缀的目录，例如 `api-case-run`、`web-browser`、`app-device`。课程内容走 `cb-cli`。社区和设备通道仍由 `testdata-cli` 内部选择。
+某一端里的工具多到一份 `SKILL.md` 装不下时，在 `skills/` 下并列增加带前缀的目录，例如 `web-browser`、`app-device`。课程内容走 `cb-cli`。通用查数造数走 `testdata-cli`。Web 执行器的内容和账号按该技能直接用 `cb-cli`、`onion-cli`。
 
-`cb-cli` 已写入安装、登录和调用入口。其余 skill 仍是目录，命令和回执后续再写入对应 `SKILL.md`。
+`cb-cli`、`testdata-cli`、`api-automation`、`web-automation` 已写入安装、使用约定和入口。`app-automation` 仍是目录。
